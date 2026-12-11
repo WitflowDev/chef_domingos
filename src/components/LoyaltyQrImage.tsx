@@ -16,7 +16,7 @@ type QrModules = {
 export default function LoyaltyQrImage({ value, size = 200 }: Props) {
   const image = useMemo(() => {
     try {
-      const qr = QRCode.create(value, { errorCorrectionLevel: 'H' });
+      const qr = QRCode.create(value, { errorCorrectionLevel: 'M' });
       const modules = qr.modules as unknown as QrModules;
       const n = modules.size;
       const dark: boolean[] = Array.from(modules.data, (bit) => Boolean(bit));

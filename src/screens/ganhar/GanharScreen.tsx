@@ -118,7 +118,7 @@ export default function GanharScreen() {
       ) : (
         <>
           <View style={styles.qrWrap}>
-            <LoyaltyQrImage value={qrValue} size={180} />
+            <LoyaltyQrImage value={qrValue} size={240} />
           </View>
           <Text style={styles.code}>{displayCode}</Text>
           <TouchableOpacity style={styles.copyBtn} onPress={() => void copyCode()}>
@@ -149,15 +149,13 @@ const styles = StyleSheet.create({
   body: { fontSize: 18, color: Colors.textPrimary, textAlign: 'center', lineHeight: 28 },
   invoiceHint: { fontSize: 13, color: '#757575', textAlign: 'center', lineHeight: 20, marginTop: 10 },
   qrWrap: {
-    width: 203,
-    height: 203,
+    alignSelf: 'center',
+    padding: 16,
     borderRadius: 12,
     borderWidth: 1.5,
     borderColor: Colors.gold,
-    overflow: 'hidden',
     backgroundColor: '#fff',
     alignItems: 'center',
-    alignSelf: 'center',
     justifyContent: 'center',
   },
   code: {

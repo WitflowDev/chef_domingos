@@ -200,31 +200,34 @@ export default function StaffValidateScreen() {
         </TouchableOpacity>
       </View>
 
+      {mode === 'scan' ? (
+        <View style={styles.cameraWrap}>
+          {!permission?.granted ? (
+            <View style={styles.cameraPlaceholder}>
+              <Text style={styles.cameraPlaceholderText}>{t('staff.cameraPermission')}</Text>
+              <TouchableOpacity style={styles.btn} onPress={() => void requestPermission()}>
+                <Text style={styles.btnText}>{t('staff.cameraAllow')}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <CameraView
+              style={styles.camera}
+              facing="back"
+              mode="picture"
+              barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+              onBarcodeScanned={onBarcodeScanned}
+            />
+          )}
+          {loading ? (
+            <View style={styles.cameraOverlay}>
+              <ActivityIndicator color="#fff" size="large" />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        {mode === 'scan' ? (
-          <View style={styles.cameraWrap}>
-            {!permission?.granted ? (
-              <View style={styles.cameraPlaceholder}>
-                <Text style={styles.cameraPlaceholderText}>{t('staff.cameraPermission')}</Text>
-                <TouchableOpacity style={styles.btn} onPress={() => void requestPermission()}>
-                  <Text style={styles.btnText}>{t('staff.cameraAllow')}</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <CameraView
-                style={styles.camera}
-                facing="back"
-                barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-                onBarcodeScanned={scanLocked || result ? undefined : onBarcodeScanned}
-              />
-            )}
-            {loading ? (
-              <View style={styles.cameraOverlay}>
-                <ActivityIndicator color="#fff" size="large" />
-              </View>
-            ) : null}
-          </View>
-        ) : (
+        {mode === 'scan' ? null : (
           <>
             <TextInput
               style={styles.input}
@@ -294,7 +297,7 @@ export default function StaffValidateScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: 24, overflow: 'hidden' },
+  root: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: 24 },
   scrollView: { flex: 1 },
   scroll: { paddingBottom: 24 },
   close: { alignSelf: 'flex-end', padding: 8 },

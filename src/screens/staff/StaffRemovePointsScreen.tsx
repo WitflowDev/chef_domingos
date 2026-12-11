@@ -19,6 +19,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Colors } from '../../lib/theme';
 import { PageBackground } from '../../components/ScreenWrapper';
 import { hasAdminAccess } from '../../lib/adminAccess';
+import { extractVoucherCode } from '../../lib/voucherCode';
 import { useAuthStore } from '../../store/authStore';
 import { useUserStore } from '../../store/userStore';
 import {
@@ -162,7 +163,7 @@ export default function StaffRemovePointsScreen() {
   }, []);
 
   const lookup = useCallback(async (rawCode: string) => {
-    const trimmed = rawCode.trim();
+    const trimmed = extractVoucherCode(rawCode) || rawCode.trim();
     if (!trimmed || loading) return;
     setLoading(true);
     setError(null);
@@ -358,6 +359,32 @@ export default function StaffRemovePointsScreen() {
             <ActivityIndicator color={Colors.gold} style={{ marginTop: 24 }} />
           ) : null}
 
+          {tab === 'scan' ? (
+            <View style={styles.cameraWrap}>
+              {!permission?.granted ? (
+                <View style={styles.cameraPlaceholder}>
+                  <Text style={styles.cameraPlaceholderText}>{t('staff.removeCameraPermission')}</Text>
+                  <TouchableOpacity style={styles.btn} onPress={() => void requestPermission()}>
+                    <Text style={styles.btnText}>{t('staff.cameraAllow')}</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <CameraView
+                  style={styles.camera}
+                  facing="back"
+                  mode="picture"
+                  barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+                  onBarcodeScanned={onBarcodeScanned}
+                />
+              )}
+              {loading ? (
+                <View style={styles.cameraOverlay}>
+                  <ActivityIndicator color="#fff" size="large" />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
           <ScrollView
             style={styles.scrollView}
             nestedScrollEnabled
@@ -410,28 +437,6 @@ export default function StaffRemovePointsScreen() {
 
             {tab === 'scan' ? (
               <>
-                <View style={styles.cameraWrap}>
-                  {!permission?.granted ? (
-                    <View style={styles.cameraPlaceholder}>
-                      <Text style={styles.cameraPlaceholderText}>{t('staff.removeCameraPermission')}</Text>
-                      <TouchableOpacity style={styles.btn} onPress={() => void requestPermission()}>
-                        <Text style={styles.btnText}>{t('staff.cameraAllow')}</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ) : (
-                    <CameraView
-                      style={styles.camera}
-                      facing="back"
-                      barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-                      onBarcodeScanned={scanLocked || customer ? undefined : onBarcodeScanned}
-                    />
-                  )}
-                  {loading ? (
-                    <View style={styles.cameraOverlay}>
-                      <ActivityIndicator color="#fff" size="large" />
-                    </View>
-                  ) : null}
-                </View>
                 <TextInput
                   style={[styles.input, { marginTop: 14 }]}
                   value={cardInput}
@@ -519,7 +524,7 @@ export default function StaffRemovePointsScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: 20, overflow: 'hidden' },
+  root: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: 20 },
   close: { alignSelf: 'flex-end', padding: 8 },
   title: { fontSize: 26, fontWeight: '700', color: Colors.textPrimary, marginTop: 8 },
   subtitle: { fontSize: 14, color: '#757575', marginTop: 8, marginBottom: 16, lineHeight: 20 },
