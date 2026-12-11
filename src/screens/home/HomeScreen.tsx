@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,9 +7,7 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
   RefreshControl,
-  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -24,15 +22,9 @@ import { useAuthStore } from '../../store/authStore';
 import { useUserStore } from '../../store/userStore';
 import { usePointsStore } from '../../store/pointsStore';
 import JDLogo from '../../components/JDLogo';
-import { UseVoucherModal } from '../../components/UseVoucherModal';
 import RestaurantLogo from '../../components/RestaurantLogo';
-import { discountCardImage, discountCardTheme, discountCustomerCopy } from '../../lib/discountCards';
-import {
-  POS_DISCOUNT_CATALOG,
-  isDiscountVisibleToCustomers,
-  type PosDiscountVisibility,
-} from '../../lib/posDiscountCatalog';
-import { listDiscountVisibility, type DiscountVisibilityRow } from '../../services/lkm/rewardOffers';
+import { bannerCopy, homeBannerImage, type HomeBanner } from '../../lib/homeBanners';
+import { listHomeBanners } from '../../services/promoMedia';
 import type { RestaurantId } from '../../lib/menuI18n';
 
 type HomeNav = NativeStackNavigationProp<HomeStackParamList, 'HomeMain'>;
@@ -65,45 +57,35 @@ export default function HomeScreen() {
   const cardW = isTablet ? Math.floor((content - 16) / 2) : width * 0.75;
   const insets     = useSafeAreaInsets();
   const navigation = useNavigation<HomeNav>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuthStore();
   const { profile, fetchProfile } = useUserStore();
   const metaName = (user as { user_metadata?: { name?: string } })?.user_metadata?.name;
   const userName = profile?.name || metaName || '—';
 
   const { balance, loading: ptsLoading, error: ptsError, fetch: fetchPoints } = usePointsStore();
-  const [visibility, setVisibility] = useState<Map<string, PosDiscountVisibility>>(new Map());
-  const [promosLoading, setPromosLoading] = useState(true);
+  const [banners, setBanners] = useState<HomeBanner[]>([]);
+  const [bannersLoading, setBannersLoading] = useState(true);
 
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
     if (user?.id) fetchProfile(user.id);
   }, [user?.id]);
 
-  const loadVisibility = useCallback(async () => {
+  const loadBanners = useCallback(async () => {
     try {
-      const rows = await listDiscountVisibility();
-      setVisibility(new Map(rows.map((row: DiscountVisibilityRow) => [row.catalogId, { hidden: row.hidden, visibleFrom: row.visibleFrom }])));
+      setBanners(await listHomeBanners());
     } catch {
-      setVisibility(new Map());
+      setBanners([]);
     } finally {
-      setPromosLoading(false);
+      setBannersLoading(false);
     }
   }, []);
 
-  const specials = useMemo(
-    () => POS_DISCOUNT_CATALOG.filter(
-      (discount) => discount.kind !== 'money'
-        && discount.pointsCost != null
-        && isDiscountVisibleToCustomers(discount, visibility.get(discount.id)),
-    ),
-    [visibility],
-  );
-
   const refreshHome = useCallback(async () => {
     if (!user?.id) return;
-    await Promise.all([fetchPoints(), fetchProfile(user.id), loadVisibility()]);
-  }, [user?.id, fetchPoints, fetchProfile, loadVisibility]);
+    await Promise.all([fetchPoints(), fetchProfile(user.id), loadBanners()]);
+  }, [user?.id, fetchPoints, fetchProfile, loadBanners]);
 
   useFocusEffect(
     useCallback(() => {
@@ -117,62 +99,32 @@ export default function HomeScreen() {
     await refreshHome();
     setRefreshing(false);
   };
-  const [voucherUse, setVoucherUse] = useState<{ title: string; cost: number } | null>(null);
-  const openSpecial = (title: string, cost: number) => {
-    if (balance < cost) {
-      Alert.alert(
-        t('rewards.insufficientPoints'),
-        t('rewards.needPoints', { cost, title, balance }),
-      );
-      return;
-    }
-    setVoucherUse({ title, cost });
-  };
-
-  const promoCards = specials.map((discount) => {
-    const copy = discountCustomerCopy(discount, t);
-    const isLight = discountCardTheme(discount.id) === 'light';
+  const bannerCards = banners.map((banner) => {
+    const copy = bannerCopy(banner, i18n.language);
     return (
-      <TouchableOpacity
-        key={discount.id}
-        style={[styles.voucherShadow, { width: cardW }]}
-        activeOpacity={0.9}
-        onPress={() => openSpecial(copy.title, discount.pointsCost ?? 0)}
-      >
-        <View style={[styles.voucher, isLight && styles.voucherLight]}>
+      <View key={banner.id} style={[styles.voucherShadow, { width: cardW }]}>
+        <View style={[styles.voucher, styles.voucherLight]}>
           <Image
-          source={discountCardImage(discount.id)}
-          style={styles.voucherBg}
-          resizeMode="cover"
+            source={homeBannerImage(banner)}
+            style={styles.voucherBg}
+            resizeMode="cover"
           />
           <LinearGradient
-          colors={
-            isLight
-              ? ['rgba(255,255,255,0.98)', 'rgba(255,255,255,0.88)', 'rgba(255,255,255,0)']
-              : ['rgba(10,10,10,0.97)', 'rgba(10,10,10,0.75)', 'rgba(0,0,0,0)']
-          }
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={styles.voucherGradient}
+            colors={['rgba(255,255,255,0.98)', 'rgba(255,255,255,0.88)', 'rgba(255,255,255,0)']}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={styles.voucherGradient}
           />
           <View style={styles.voucherContent}>
-          <Text style={[styles.voucherTag, isLight && styles.voucherTagLight]}>
-            {copy.restaurantName}
-          </Text>
-          <Text style={styles.voucherTitle} numberOfLines={3}>{copy.title}</Text>
-          <View style={styles.voucherBtn}>
-            <Text style={styles.voucherBtnText}>
-              {t('rewards.ptsShort', { count: discount.pointsCost ?? 0 })}
-            </Text>
-          </View>
+            <Text style={[styles.voucherTag, styles.voucherTagLight]}>{copy.tag}</Text>
+            <Text style={styles.voucherTitle} numberOfLines={3}>{copy.title}</Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </View>
     );
   });
 
   return (
-    <>
     <View style={styles.root}>
       <PageBackground />
       <ScrollView
@@ -211,20 +163,20 @@ export default function HomeScreen() {
           <Text style={styles.sectionHint}>{t('home.promoHint')}</Text>
         </View>
 
-        {promosLoading ? (
+        {bannersLoading ? (
           <ActivityIndicator color={Colors.gold} style={{ marginVertical: 16 }} />
-        ) : specials.length === 0 ? (
+        ) : banners.length === 0 ? (
           <Text style={styles.emptyPromos}>{t('home.noPromos')}</Text>
         ) : isTablet ? (
-          <View style={styles.voucherGrid}>{promoCards}</View>
+          <View style={styles.voucherGrid}>{bannerCards}</View>
         ) : (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.voucherList}
-            style={[styles.voucherScroll, Platform.OS === 'web' ? styles.voucherScrollWeb : null]}
+            style={styles.voucherScroll}
           >
-            {promoCards}
+            {bannerCards}
           </ScrollView>
         )}
 
@@ -271,13 +223,6 @@ export default function HomeScreen() {
         </PageFrame>
       </ScrollView>
     </View>
-    <UseVoucherModal
-      visible={voucherUse != null}
-      title={voucherUse?.title ?? ''}
-      points={voucherUse?.cost ?? 0}
-      onClose={() => setVoucherUse(null)}
-    />
-    </>
   );
 }
 
@@ -297,9 +242,6 @@ const styles = StyleSheet.create({
   sectionHint: { fontSize: 12, color: '#757575', marginBottom: 4, lineHeight: 16 },
   emptyPromos: { fontSize: 13, color: '#888', paddingHorizontal: 4, marginBottom: 12 },
   voucherScroll: { marginHorizontal: -20 },
-  voucherScrollWeb: {
-    scrollbarWidth: 'none',
-  },
   voucherList: { paddingHorizontal: 20, gap: 16 },
   voucherGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   voucherShadow: {

@@ -5,25 +5,37 @@ export type DiscountCardTheme = 'light' | 'dark';
 const PORTUGUESE = require('../assets/portuguese-lab-food.jpg');
 
 const CARD_IMAGES: Record<string, number> = {
-  'money-5': require('../assets/voucher-euro-5.jpg'),
-  'money-10': require('../assets/voucher-euro-10.jpg'),
-  'money-20': require('../assets/voucher-euro-20.jpg'),
-  'money-30': require('../assets/voucher-euro-30.jpg'),
-  'percent-10': require('../assets/voucher-percent-10.jpg'),
-  'percent-20': require('../assets/voucher-percent-20.jpg'),
-  'percent-30': require('../assets/voucher-percent-30.jpg'),
-  'special-romantic': require('../assets/voucher-romantic.jpg'),
-  'special-friends': require('../assets/voucher-friends.jpg'),
+  'money-5': require('../assets/promo/money-5.jpg'),
+  'money-10': require('../assets/promo/money-10.jpg'),
+  'money-20': require('../assets/promo/money-20.jpg'),
+  'money-30': require('../assets/promo/money-30.jpg'),
+  'percent-10': require('../assets/promo/percent-10.png'),
+  'percent-20': require('../assets/promo/percent-20.png'),
+  'percent-30': require('../assets/promo/percent-30.png'),
 };
 
-const DARK_CARDS = new Set(['money-10', 'money-30', 'percent-20', 'special-romantic', 'special-friends']);
+const DARK_CARDS = new Set(['percent-10', 'percent-20', 'percent-30']);
 
-export function discountCardImage(id: string): number {
+export function discountCardImage(id: string, imageUrl?: string | null): number | { uri: string } {
+  const remote = imageUrl?.trim();
+  if (remote) return { uri: remote };
   return CARD_IMAGES[id] ?? PORTUGUESE;
 }
 
 export function discountCardTheme(id: string): DiscountCardTheme {
   return DARK_CARDS.has(id) ? 'dark' : 'light';
+}
+
+function presentationTitle(
+  presentation: { titlePt: string | null; titleEn: string | null } | null | undefined,
+  language: string,
+): string | null {
+  const portuguese = presentation?.titlePt?.trim() ?? '';
+  const english = presentation?.titleEn?.trim() ?? '';
+  const chosen = language.toLowerCase().startsWith('en')
+    ? english || portuguese
+    : portuguese || english;
+  return chosen.length > 0 ? chosen : null;
 }
 
 function moneyOfferCopyKey(euroValue: number | null): 'v5' | 'v10' | 'v20' | 'v30' {
@@ -44,16 +56,21 @@ function moneyOfferCopyKey(euroValue: number | null): 'v5' | 'v10' | 'v20' | 'v3
 export function discountCustomerCopy(
   discount: PosDiscount,
   t: (key: string, options?: Record<string, unknown>) => string,
+  options?: {
+    language?: string;
+    presentation?: { titlePt: string | null; titleEn: string | null } | null;
+  },
 ) {
+  const customTitle = presentationTitle(options?.presentation, options?.language ?? 'pt');
   const till = {
-    title: t(`staff.catalogItems.${discount.id}`),
+    title: customTitle ?? t(`staff.catalogItems.${discount.id}`),
     description: t('rewards.tillDiscountDescription', { count: discount.pointsCost ?? 0 }),
   };
   switch (discount.kind) {
     case 'money': {
       const offerKey = moneyOfferCopyKey(discount.euroValue);
       return {
-        title: t(`offers.${offerKey}.title`),
+        title: customTitle ?? t(`offers.${offerKey}.title`),
         description: t(`offers.${offerKey}.description`),
         restaurantName: t(`offers.${offerKey}.tag`),
       };

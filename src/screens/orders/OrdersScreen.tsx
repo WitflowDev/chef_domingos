@@ -89,7 +89,9 @@ export default function OrdersScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch();
+            }}
             tintColor="#E63946"
           />
         }
@@ -100,7 +102,7 @@ export default function OrdersScreen() {
               <Text style={styles.emptyTitle}>No orders yet</Text>
               <Text style={styles.emptySubtitle}>Your order history will appear here</Text>
             </View>
-          ) : null
+          ) : undefined
         }
       />
     </View>

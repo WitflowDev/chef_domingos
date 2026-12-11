@@ -26,8 +26,6 @@ export const POS_DISCOUNT_CATALOG: readonly PosDiscount[] = [
   { id: 'percent-10', kind: 'percent', pointsCost: 400, euroValue: null, percent: 10, lkmCode: 215, reference: '05', tillReady: true },
   { id: 'percent-20', kind: 'percent', pointsCost: 700, euroValue: null, percent: 20, lkmCode: 216, reference: '06', tillReady: true },
   { id: 'percent-30', kind: 'percent', pointsCost: 1000, euroValue: null, percent: 30, lkmCode: 217, reference: '07', tillReady: true },
-  { id: 'special-romantic', kind: 'article', pointsCost: 600, euroValue: null, percent: null, lkmCode: 218, reference: '08', tillReady: true },
-  { id: 'special-friends', kind: 'article', pointsCost: 650, euroValue: null, percent: null, lkmCode: 220, reference: '10', tillReady: true },
 ];
 
 export const POS_DISCOUNT_KINDS: readonly PosDiscountKind[] = ['money', 'percent', 'article'];

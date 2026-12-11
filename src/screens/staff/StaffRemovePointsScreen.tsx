@@ -559,7 +559,7 @@ const styles = StyleSheet.create({
   },
   cameraPlaceholderText: { color: '#fff', textAlign: 'center', lineHeight: 22 },
   cameraOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.45)',
     alignItems: 'center',
     justifyContent: 'center',

@@ -14,7 +14,7 @@ export default function Header({ title, showBack = false, onBack, rightElement }
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + 8 }]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" />
       <View style={styles.row}>
         {showBack ? (
           <TouchableOpacity onPress={onBack} style={styles.backBtn}>

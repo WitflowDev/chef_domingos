@@ -119,8 +119,6 @@ const POS_DISCOUNT_CATALOG: readonly PosDiscount[] = [
   { id: 'percent-10', kind: 'percent', pointsCost: 400, euroValue: null, tillReady: true },
   { id: 'percent-20', kind: 'percent', pointsCost: 700, euroValue: null, tillReady: true },
   { id: 'percent-30', kind: 'percent', pointsCost: 1000, euroValue: null, tillReady: true },
-  { id: 'special-romantic', kind: 'article', pointsCost: 600, euroValue: null, tillReady: true },
-  { id: 'special-friends', kind: 'article', pointsCost: 650, euroValue: null, tillReady: true },
 ];
 
 function isPosMoneyPrize(euro: number, pts: number): boolean {

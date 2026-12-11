@@ -32,6 +32,7 @@ import {
   type PosDiscountVisibility,
 } from '../../lib/posDiscountCatalog';
 import { listDiscountVisibility, type DiscountVisibilityRow } from '../../services/lkm/rewardOffers';
+import { listDiscountPresentations, type DiscountPresentation } from '../../services/promoMedia';
 import { formatVoucherExpiry, moneyCooldownRemainingMs } from '../../lib/loyaltyRules';
 import type { RewardsStackParamList } from '../../navigation/types';
 
@@ -63,12 +64,17 @@ export default function RecompensasScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [nowTick, setNowTick] = useState(Date.now());
   const [visibility, setVisibility] = useState<Map<string, PosDiscountVisibility>>(new Map());
+  const [presentations, setPresentations] = useState<Map<string, DiscountPresentation>>(new Map());
   const [voucherUse, setVoucherUse] = useState<{ title: string; cost: number } | null>(null);
 
   const loadVisibility = async () => {
     try {
-      const rows = await listDiscountVisibility();
+      const [rows, presentationRows] = await Promise.all([
+        listDiscountVisibility(),
+        listDiscountPresentations(),
+      ]);
       setVisibility(visibilityMap(rows));
+      setPresentations(new Map(presentationRows.map((row) => [row.catalogId, row])));
     } catch {
       setVisibility(new Map());
     }
@@ -188,7 +194,8 @@ export default function RecompensasScreen() {
   const catalogList = POS_DISCOUNT_CATALOG.filter(
     (discount) => discount.pointsCost != null && isDiscountVisibleToCustomers(discount, visibility.get(discount.id)),
   ).map((discount) => {
-    const copy = discountCustomerCopy(discount, t);
+    const presentation = presentations.get(discount.id);
+    const copy = discountCustomerCopy(discount, t, { language: i18n.language, presentation });
     return {
       id: discount.id,
       title: copy.title,
@@ -196,7 +203,7 @@ export default function RecompensasScreen() {
       restaurantName: copy.restaurantName,
       pointsCost: discount.pointsCost ?? 0,
       euroValue: discount.euroValue ?? 0,
-      imageUrl: '',
+      imageUrl: presentation?.imageUrl ?? '',
       restaurantId: '',
       expiresAt: null,
     };
@@ -261,7 +268,7 @@ export default function RecompensasScreen() {
                   style={[styles.voucher, voucherWidth != null && { width: voucherWidth }, isLight && styles.voucherLight]}
                 >
                   <Image
-                    source={discountCardImage(v.id)}
+                    source={discountCardImage(v.id, v.imageUrl)}
                     style={styles.voucherBg}
                     resizeMode="cover"
                   />

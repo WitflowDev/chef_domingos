@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   frame: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     overflow: 'hidden',
   },
   image: {

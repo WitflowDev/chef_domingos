@@ -2,16 +2,11 @@
   "expo": {
     "name": "Chef Domingos",
     "slug": "chef",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "chefdomingos",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F8F5F0"
-    },
     "ios": {
       "icon": "./assets/icon.png",
       "supportsTablet": true,
@@ -20,7 +15,7 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "A app Chef Domingos precisa da câmara para ler o QR dos vouchers dos clientes."
       },
-      "buildNumber": "16"
+      "buildNumber": "17"
     },
     "android": {
       "package": "pt.chefdomingos.loyalty",
@@ -30,13 +25,13 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
       ],
-      "versionCode": 17
+      "versionCode": 18
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -50,7 +45,24 @@
           "cameraPermission": "A app Chef Domingos precisa da câmara para ler o QR dos vouchers dos clientes."
         }
       ],
-      "./plugins/withOptionalAndroidFeatures"
+      "./plugins/withOptionalAndroidFeatures",
+      "expo-image",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F8F5F0"
+        }
+      ],
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A app Chef Domingos precisa da galeria para as fotos dos destaques e dos vales."
+        }
+      ]
     ],
     "extra": {
       "eas": {
