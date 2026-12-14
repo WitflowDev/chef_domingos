@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { useUserStore } from '../../store/userStore';
 import { usePointsStore } from '../../store/pointsStore';
-import { PromoCardImage } from '../../components/PromoCardImage';
+import { PromoBannerFace } from '../../components/PromoCardImage';
 import JDLogo from '../../components/JDLogo';
 import RestaurantLogo from '../../components/RestaurantLogo';
 import { UseVoucherModal } from '../../components/UseVoucherModal';
@@ -152,14 +152,13 @@ export default function HomeScreen() {
     const linked = linkedDiscount(banner) != null;
     const card = (
       <View style={[styles.voucher, styles.voucherLight]}>
-        <PromoCardImage
+        <PromoBannerFace
           source={homeBannerImage(banner)}
           focus={{ x: banner.imageFocusX, y: banner.imageFocusY }}
-        />
-        <View style={styles.voucherContent}>
+        >
           <Text style={styles.voucherTitle} numberOfLines={2}>{copy.title}</Text>
           {copy.tag ? <Text style={[styles.voucherTag, styles.voucherTagLight]}>{copy.tag}</Text> : null}
-        </View>
+        </PromoBannerFace>
       </View>
     );
     if (!linked) {
@@ -313,10 +312,10 @@ const styles = StyleSheet.create({
     borderRadius: 13,
   },
   voucher: {
-    height: 170,
+    height: 188,
     borderRadius: 13,
     overflow: 'hidden',
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#ffffff',
   },
   voucherLight: {
     backgroundColor: '#ffffff',
@@ -338,10 +337,24 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     bottom: 0,
-    right: 132,
+    width: '54%',
     paddingHorizontal: 16,
     paddingVertical: 18,
     justifyContent: 'center',
+  },
+  voucherPhoto: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: '78%',
+  },
+  voucherFade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    width: '72%',
   },
   voucherTag: { color: 'rgba(255,255,255,0.6)', fontSize: 11, marginBottom: 6, letterSpacing: 0.3 },
   voucherTagLight: { color: 'rgba(60,60,60,0.75)' },

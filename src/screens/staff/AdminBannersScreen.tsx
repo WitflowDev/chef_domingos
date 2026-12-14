@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { Colors } from '../../lib/theme';
 import { PageBackground } from '../../components/ScreenWrapper';
 import { PairedLanguageFields } from '../../components/PairedLanguageFields';
-import { CENTER_FOCUS, PromoCardImage } from '../../components/PromoCardImage';
+import { CENTER_FOCUS, PromoBannerFace } from '../../components/PromoCardImage';
 import { bannerCopy, homeBannerImage, type HomeBanner } from '../../lib/homeBanners';
 import { discountCustomerCopy } from '../../lib/discountCards';
 import {
@@ -306,12 +306,15 @@ export default function AdminBannersScreen() {
                 {busy ? <ActivityIndicator color={Colors.gold} /> : null}
               </View>
               <View style={styles.preview}>
-                <PromoCardImage
+                <PromoBannerFace
                   source={preview}
                   focus={{ x: draft.imageFocusX, y: draft.imageFocusY }}
                   onFocusChange={(next) => patchDraft(banner.id, { imageFocusX: next.x, imageFocusY: next.y })}
-                />
-                <Text style={styles.dragHint}>{t('staff.dragPhoto')}</Text>
+                >
+                  <Text style={styles.previewTitle} numberOfLines={2}>{copy.title}</Text>
+                  {copy.tag ? <Text style={styles.previewTag} numberOfLines={2}>{copy.tag}</Text> : null}
+                  <Text style={styles.dragHintText}>{t('staff.dragPhoto')}</Text>
+                </PromoBannerFace>
               </View>
               <PairedLanguageFields
                 label={t('staff.fieldTitle')}
@@ -343,7 +346,7 @@ export default function AdminBannersScreen() {
           <Text style={styles.offerTitle}>{t('staff.addBanner')}</Text>
           {newPhoto ? (
             <View style={styles.preview}>
-              <PromoCardImage
+              <PromoBannerFace
                 source={{ uri: newPhoto }}
                 focus={{ x: creating.imageFocusX, y: creating.imageFocusY }}
                 onFocusChange={(next) => setCreating((current) => ({
@@ -351,8 +354,10 @@ export default function AdminBannersScreen() {
                   imageFocusX: next.x,
                   imageFocusY: next.y,
                 }))}
-              />
-              <Text style={styles.dragHint}>{t('staff.dragPhoto')}</Text>
+              >
+                <Text style={styles.previewTitle} numberOfLines={2}>{creating.titlePt || creating.titleEn}</Text>
+                <Text style={styles.dragHintText}>{t('staff.dragPhoto')}</Text>
+              </PromoBannerFace>
             </View>
           ) : null}
           <PairedLanguageFields
@@ -396,8 +401,16 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  preview: { height: 132, marginTop: 8, justifyContent: 'center' },
-  dragHint: { fontSize: 12, color: '#757575', marginRight: 132, lineHeight: 16 },
+  preview: {
+    height: 188,
+    marginTop: 8,
+    borderRadius: 13,
+    overflow: 'hidden',
+    backgroundColor: '#ffffff',
+  },
+  previewTitle: { color: '#8a6a2f', fontSize: 16, fontWeight: '700', lineHeight: 21, marginBottom: 4 },
+  previewTag: { color: 'rgba(60,60,60,0.75)', fontSize: 12, marginBottom: 8 },
+  dragHintText: { fontSize: 12, color: '#757575', lineHeight: 16, marginTop: 6 },
   offerTitle: { fontSize: 16, fontWeight: '600', color: Colors.textPrimary },
   offerMeta: { fontSize: 13, color: '#757575', marginTop: 2 },
   anchorBox: { marginTop: 12 },

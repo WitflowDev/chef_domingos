@@ -5,13 +5,13 @@ export type DiscountCardTheme = 'light' | 'dark';
 const PORTUGUESE = require('../assets/portuguese-lab-food.jpg');
 
 const CARD_IMAGES: Record<string, number> = {
-  'money-5': require('../assets/promo/money-5.jpg'),
-  'money-10': require('../assets/promo/money-10.jpg'),
-  'money-20': require('../assets/promo/money-20.jpg'),
-  'money-30': require('../assets/promo/money-30.jpg'),
-  'percent-10': require('../assets/promo/percent-10.png'),
-  'percent-20': require('../assets/promo/percent-20.png'),
-  'percent-30': require('../assets/promo/percent-30.png'),
+  'money-5': require('../assets/promo/money-5.png'),
+  'money-10': require('../assets/promo/money-10.png'),
+  'money-20': require('../assets/promo/money-20.png'),
+  'money-30': require('../assets/promo/money-30.png'),
+  'percent-10': require('../assets/promo/percent-10-plate.png'),
+  'percent-20': require('../assets/promo/percent-20-plate.png'),
+  'percent-30': require('../assets/promo/percent-30-plate.png'),
 };
 
 const DARK_CARDS = new Set(['percent-10', 'percent-20', 'percent-30']);
@@ -45,6 +45,35 @@ function moneyOfferCopyKey(euroValue: number | null): 'v5' | 'v10' | 'v20' | 'v3
       return 'v30';
     default:
       return 'v5';
+  }
+}
+
+export function discountDefaultLines(
+  discount: PosDiscount,
+  t: (key: string) => string,
+): { title: string; subtitle: string } {
+  switch (discount.kind) {
+    case 'money': {
+      const offerKey = moneyOfferCopyKey(discount.euroValue);
+      return {
+        title: t(`offers.${offerKey}.title`),
+        subtitle: t(`offers.${offerKey}.tag`),
+      };
+    }
+    case 'percent':
+      return {
+        title: t(`staff.catalogItems.${discount.id}`),
+        subtitle: t('staff.catalogPercent'),
+      };
+    case 'article':
+      return {
+        title: t(`staff.catalogItems.${discount.id}`),
+        subtitle: t('staff.catalogArticle'),
+      };
+    default: {
+      const unexpected: never = discount.kind;
+      return unexpected;
+    }
   }
 }
 

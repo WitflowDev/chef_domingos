@@ -20,7 +20,7 @@ import { PageFrame, usePageLayout, WIDE_COLUMN } from '../../components/PageFram
 import { usePointsStore } from '../../store/pointsStore';
 import { useAuthStore } from '../../store/authStore';
 import { useVouchersStore } from '../../store/vouchersStore';
-import { PromoCardImage } from '../../components/PromoCardImage';
+import { PromoBannerFace } from '../../components/PromoCardImage';
 import JDLogo from '../../components/JDLogo';
 import { UseVoucherModal } from '../../components/UseVoucherModal';
 import { localizeCatalogItem } from '../../lib/offerI18n';
@@ -266,20 +266,20 @@ export default function RecompensasScreen() {
                   disabled={claiming}
                   style={[styles.voucher, voucherWidth != null && { width: voucherWidth }, isLight && styles.voucherLight]}
                 >
-                  <PromoCardImage
+                  <PromoBannerFace
+                    light={isLight}
                     source={discountCardImage(v.id, v.imageUrl)}
                     focus={{
                       x: presentations.get(v.id)?.imageFocusX ?? 0.5,
                       y: presentations.get(v.id)?.imageFocusY ?? 0.5,
                     }}
-                  />
-                  <View style={styles.voucherContent}>
+                  >
                     <Text style={styles.vTitle}>{v.title}</Text>
                     {v.restaurantName ? <Text style={[styles.vTag, isLight && styles.vTagLight]}>{v.restaurantName}</Text> : null}
                     <View style={styles.vBtn}>
                       <Text style={styles.vBtnText}>{t('rewards.ptsShort', { count: v.pointsCost })}</Text>
                     </View>
-                  </View>
+                  </PromoBannerFace>
                 </TouchableOpacity>
               );
             })}
@@ -344,10 +344,9 @@ const styles = StyleSheet.create({
   list: { gap: 16 },
   listTablet: { flexDirection: 'row', flexWrap: 'wrap' },
   voucher: {
-    height: 189,
+    height: 200,
     borderRadius: 13,
     overflow: 'hidden',
-    position: 'relative',
     backgroundColor: '#0a0a0a',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
@@ -358,7 +357,8 @@ const styles = StyleSheet.create({
   voucherLight: { backgroundColor: '#ffffff' },
   voucherBg: { position: 'absolute', width: '100%', height: '100%' },
   voucherGradient: { position: 'absolute', top: 0, left: 0, bottom: 0, width: '72%' },
-  voucherContent: { width: '100%', flex: 1, padding: 20, paddingRight: 136, justifyContent: 'center' },
+  voucherContent: { flex: 1, padding: 20, justifyContent: 'center' },
+  voucherPhoto: { width: '46%', height: '100%' },
   vTag: { color: 'rgba(255,255,255,0.75)', fontSize: 14, marginBottom: 4 },
   vTagLight: { color: 'rgba(60,60,60,0.75)' },
   vTitle: { color: Colors.gold, fontSize: 19, fontWeight: '700', lineHeight: 24, marginBottom: 8 },

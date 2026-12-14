@@ -104,8 +104,8 @@ values (
   '00000000-0000-4000-8000-0000000000b1',
   'Pizza Lab',
   'Pizza Lab',
-  'Restaurante',
-  'Restaurant',
+  E'5€ de desconto na pizza\x1fmoney-5',
+  '€5 off pizza',
   null,
   0
 )

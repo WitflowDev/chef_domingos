@@ -17,8 +17,8 @@ import { useTranslation } from 'react-i18next';
 import { Colors } from '../../lib/theme';
 import { PageBackground } from '../../components/ScreenWrapper';
 import { PairedLanguageFields } from '../../components/PairedLanguageFields';
-import { CENTER_FOCUS, PromoCardImage } from '../../components/PromoCardImage';
-import { discountCardImage, discountCustomerCopy } from '../../lib/discountCards';
+import { CENTER_FOCUS, PromoBannerFace } from '../../components/PromoCardImage';
+import { discountCardImage, discountCardTheme, discountCustomerCopy, discountDefaultLines } from '../../lib/discountCards';
 import { fillMissingTranslation } from '../../lib/translateText';
 import {
   POS_DISCOUNT_CATALOG,
@@ -123,22 +123,30 @@ export default function AdminOffersScreen() {
       ]);
       setSaved(new Map(rows.map((row) => [row.catalogId, row])));
       setPresentations(new Map(presentationRows.map((row) => [row.catalogId, row])));
+      const portuguese = i18n.getFixedT('pt');
+      const english = i18n.getFixedT('en');
+      const byId = new Map(presentationRows.map((row) => [row.catalogId, row]));
       setCopyDrafts(Object.fromEntries(
-        presentationRows.map((row) => [row.catalogId, {
-          titlePt: row.titlePt ?? '',
-          titleEn: row.titleEn ?? '',
-          subtitlePt: row.subtitlePt ?? '',
-          subtitleEn: row.subtitleEn ?? '',
-          imageFocusX: row.imageFocusX,
-          imageFocusY: row.imageFocusY,
-        }]),
+        POS_DISCOUNT_CATALOG.map((discount) => {
+          const row = byId.get(discount.id);
+          const fallbackPt = discountDefaultLines(discount, portuguese);
+          const fallbackEn = discountDefaultLines(discount, english);
+          return [discount.id, {
+            titlePt: row?.titlePt?.trim() || fallbackPt.title,
+            titleEn: row?.titleEn?.trim() || fallbackEn.title,
+            subtitlePt: row?.subtitlePt?.trim() || fallbackPt.subtitle,
+            subtitleEn: row?.subtitleEn?.trim() || fallbackEn.subtitle,
+            imageFocusX: row?.imageFocusX ?? CENTER_FOCUS.x,
+            imageFocusY: row?.imageFocusY ?? CENTER_FOCUS.y,
+          }];
+        }),
       ));
     } catch (err) {
       Alert.alert(t('common.error'), errorText(err, t('common.error'), t('staff.photoPermission')));
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [i18n, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -304,7 +312,16 @@ export default function AdminOffersScreen() {
                 const busy = savingId === discount.id || savingId === `name-${discount.id}` || savingId === `photo-${discount.id}`;
                 const presentation = presentations.get(discount.id);
                 const draft = draftFor(discount.id);
-                const copy = discountCustomerCopy(discount, t, { language: i18n.language, presentation });
+                const lightCard = discountCardTheme(discount.id) === 'light';
+                const copy = discountCustomerCopy(discount, t, {
+                  language: i18n.language,
+                  presentation: {
+                    titlePt: draft.titlePt,
+                    titleEn: draft.titleEn,
+                    subtitlePt: draft.subtitlePt,
+                    subtitleEn: draft.subtitleEn,
+                  },
+                });
                 const status = shown ? t('staff.visibleNow') : t('staff.hiddenFromCustomers');
                 return (
                   <View key={discount.id} style={styles.card}>
@@ -322,7 +339,8 @@ export default function AdminOffersScreen() {
                       {busy ? <ActivityIndicator color={Colors.gold} /> : null}
                     </View>
                     <View style={styles.preview}>
-                      <PromoCardImage
+                      <PromoBannerFace
+                        light={lightCard}
                         source={discountCardImage(discount.id, presentation?.imageUrl)}
                         focus={{ x: draft.imageFocusX, y: draft.imageFocusY }}
                         onFocusChange={(next) => setCopyDrafts((current) => ({
@@ -333,8 +351,11 @@ export default function AdminOffersScreen() {
                             imageFocusY: next.y,
                           },
                         }))}
-                      />
-                      <Text style={styles.dragHint}>{t('staff.dragPhoto')}</Text>
+                      >
+                        <Text style={[styles.previewTitle, lightCard && styles.previewTitleLight]} numberOfLines={2}>{copy.title}</Text>
+                        <Text style={[styles.previewTag, lightCard && styles.previewTagLight]} numberOfLines={2}>{copy.restaurantName}</Text>
+                        <Text style={[styles.dragHint, lightCard && styles.dragHintLight]}>{t('staff.dragPhoto')}</Text>
+                      </PromoBannerFace>
                     </View>
                     <PairedLanguageFields
                       label={t('staff.fieldTitle')}
@@ -420,8 +441,19 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  preview: { height: 132, marginTop: 8, justifyContent: 'center' },
-  dragHint: { fontSize: 12, color: '#757575', marginRight: 132, lineHeight: 16 },
+  preview: {
+    height: 188,
+    marginTop: 8,
+    borderRadius: 13,
+    overflow: 'hidden',
+    backgroundColor: '#111',
+  },
+  previewTitle: { color: '#c4a35a', fontSize: 16, fontWeight: '700', lineHeight: 21 },
+  previewTitleLight: { color: '#8a6a2f' },
+  previewTag: { color: 'rgba(255,255,255,0.75)', fontSize: 12, marginTop: 4 },
+  previewTagLight: { color: 'rgba(60,60,60,0.75)' },
+  dragHint: { fontSize: 12, color: 'rgba(255,255,255,0.7)', lineHeight: 16, marginTop: 8 },
+  dragHintLight: { color: '#757575' },
   newPreview: { width: '100%', height: 140, borderRadius: 10, marginTop: 10, backgroundColor: '#f3efe8' },
   offerTitle: { fontSize: 16, fontWeight: '600', color: Colors.textPrimary },
   offerMeta: { fontSize: 13, color: '#757575', marginTop: 2 },

@@ -1,6 +1,6 @@
 export const SEED_BANNER_ID = '00000000-0000-4000-8000-0000000000b1';
 
-const SEED_BANNER_IMAGE = require('../assets/promo/banner-pizza-lab.jpg');
+const SEED_BANNER_IMAGE = require('../assets/promo/banner-pizza-lab.png');
 
 export type HomeBanner = {
   id: string;

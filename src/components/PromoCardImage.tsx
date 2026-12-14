@@ -1,11 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Image, PanResponder, StyleSheet, View, type ImageSourcePropType } from 'react-native';
-
 export type ImageFocus = { x: number; y: number };
 
 export const CENTER_FOCUS: ImageFocus = { x: 0.5, y: 0.5 };
-export const PROMO_IMAGE_SIZE = 104;
-const IMAGE_SCALE = 1.45;
+const IMAGE_SCALE = 1.08;
 
 type Props = {
   source: ImageSourcePropType;
@@ -17,7 +15,9 @@ export function PromoCardImage({ source, focus, onFocusChange }: Props) {
   const point = normalizeFocus(focus);
   const dragOrigin = useRef(point);
   const latest = useRef(point);
+  const frameSize = useRef({ width: 0, height: 0 });
   const onChangeRef = useRef(onFocusChange);
+  const [frame, setFrame] = useState({ width: 0, height: 0 });
   latest.current = point;
   onChangeRef.current = onFocusChange;
 
@@ -32,10 +32,11 @@ export function PromoCardImage({ source, focus, onFocusChange }: Props) {
       onPanResponderMove: (_event, gesture) => {
         const change = onChangeRef.current;
         if (!change) return;
-        const range = PROMO_IMAGE_SIZE * (IMAGE_SCALE - 1);
+        const rangeX = Math.max(frameSize.current.width * (IMAGE_SCALE - 1), 1);
+        const rangeY = Math.max(frameSize.current.height * (IMAGE_SCALE - 1), 1);
         const next = {
-          x: clamp(dragOrigin.current.x - gesture.dx / range),
-          y: clamp(dragOrigin.current.y - gesture.dy / range),
+          x: clamp(dragOrigin.current.x - gesture.dx / rangeX),
+          y: clamp(dragOrigin.current.y - gesture.dy / rangeY),
         };
         latest.current = next;
         change(next);
@@ -43,20 +44,49 @@ export function PromoCardImage({ source, focus, onFocusChange }: Props) {
     }),
   ).current;
 
-  const imageSize = PROMO_IMAGE_SIZE * IMAGE_SCALE;
-  const left = (PROMO_IMAGE_SIZE - imageSize) * point.x;
-  const top = (PROMO_IMAGE_SIZE - imageSize) * point.y;
+  const imageWidth = frame.width * IMAGE_SCALE;
+  const imageHeight = frame.height * IMAGE_SCALE;
+  const left = (frame.width - imageWidth) * point.x;
+  const top = (frame.height - imageHeight) * point.y;
 
   return (
     <View
       style={styles.frame}
+      onLayout={(event) => {
+        const next = {
+          width: event.nativeEvent.layout.width,
+          height: event.nativeEvent.layout.height,
+        };
+        frameSize.current = next;
+        setFrame(next);
+      }}
       {...(onFocusChange ? responder.panHandlers : {})}
     >
-      <Image
-        source={source}
-        style={{ position: 'absolute', width: imageSize, height: imageSize, left, top }}
-        resizeMode="cover"
-      />
+      {frame.width > 0 ? (
+        <Image
+          source={source}
+          style={{ position: 'absolute', width: imageWidth, height: imageHeight, left, top }}
+          resizeMode="contain"
+        />
+      ) : null}
+    </View>
+  );
+}
+
+export function PromoBannerFace({
+  source,
+  focus,
+  onFocusChange,
+  children,
+}: Props & { light?: boolean; children: React.ReactNode }) {
+  return (
+    <View style={styles.face}>
+      <View style={styles.photo}>
+        <PromoCardImage source={source} focus={focus} onFocusChange={onFocusChange} />
+      </View>
+      <View style={styles.copy} pointerEvents="none">
+        {children}
+      </View>
     </View>
   );
 }
@@ -76,14 +106,28 @@ function clamp(value: number): number {
 
 const styles = StyleSheet.create({
   frame: {
-    position: 'absolute',
-    right: 14,
-    top: '50%',
-    width: PROMO_IMAGE_SIZE,
-    height: PROMO_IMAGE_SIZE,
-    marginTop: -PROMO_IMAGE_SIZE / 2,
-    borderRadius: 14,
+    width: '100%',
+    height: '100%',
     overflow: 'hidden',
-    backgroundColor: '#f3efe8',
+    backgroundColor: 'transparent',
+  },
+  face: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+  photo: {
+    position: 'absolute',
+    top: 4,
+    right: 8,
+    bottom: 4,
+    width: '56%',
+  },
+  copy: {
+    flex: 1,
+    width: '46%',
+    justifyContent: 'center',
+    paddingLeft: 18,
+    paddingRight: 8,
+    paddingVertical: 16,
   },
 });
