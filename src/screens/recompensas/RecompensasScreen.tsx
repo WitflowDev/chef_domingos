@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Image,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
@@ -15,13 +14,13 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '../../lib/theme';
 import { PageBackground } from '../../components/ScreenWrapper';
 import { PageFrame, usePageLayout, WIDE_COLUMN } from '../../components/PageFrame';
 import { usePointsStore } from '../../store/pointsStore';
 import { useAuthStore } from '../../store/authStore';
 import { useVouchersStore } from '../../store/vouchersStore';
+import { PromoCardImage } from '../../components/PromoCardImage';
 import JDLogo from '../../components/JDLogo';
 import { UseVoucherModal } from '../../components/UseVoucherModal';
 import { localizeCatalogItem } from '../../lib/offerI18n';
@@ -267,24 +266,16 @@ export default function RecompensasScreen() {
                   disabled={claiming}
                   style={[styles.voucher, voucherWidth != null && { width: voucherWidth }, isLight && styles.voucherLight]}
                 >
-                  <Image
+                  <PromoCardImage
                     source={discountCardImage(v.id, v.imageUrl)}
-                    style={styles.voucherBg}
-                    resizeMode="cover"
-                  />
-                  <LinearGradient
-                    colors={
-                      isLight
-                        ? ['rgba(255,255,255,0.98)', 'rgba(255,255,255,0.9)', 'rgba(255,255,255,0)']
-                        : ['rgba(10,10,10,0.97)', 'rgba(10,10,10,0.78)', 'rgba(0,0,0,0)']
-                    }
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                    style={styles.voucherGradient}
+                    focus={{
+                      x: presentations.get(v.id)?.imageFocusX ?? 0.5,
+                      y: presentations.get(v.id)?.imageFocusY ?? 0.5,
+                    }}
                   />
                   <View style={styles.voucherContent}>
-                    <Text style={[styles.vTag, isLight && styles.vTagLight]}>{v.restaurantName}</Text>
                     <Text style={styles.vTitle}>{v.title}</Text>
+                    {v.restaurantName ? <Text style={[styles.vTag, isLight && styles.vTagLight]}>{v.restaurantName}</Text> : null}
                     <View style={styles.vBtn}>
                       <Text style={styles.vBtnText}>{t('rewards.ptsShort', { count: v.pointsCost })}</Text>
                     </View>
@@ -367,7 +358,7 @@ const styles = StyleSheet.create({
   voucherLight: { backgroundColor: '#ffffff' },
   voucherBg: { position: 'absolute', width: '100%', height: '100%' },
   voucherGradient: { position: 'absolute', top: 0, left: 0, bottom: 0, width: '72%' },
-  voucherContent: { width: '62%', flex: 1, padding: 20, justifyContent: 'center' },
+  voucherContent: { width: '100%', flex: 1, padding: 20, paddingRight: 136, justifyContent: 'center' },
   vTag: { color: 'rgba(255,255,255,0.75)', fontSize: 14, marginBottom: 4 },
   vTagLight: { color: 'rgba(60,60,60,0.75)' },
   vTitle: { color: Colors.gold, fontSize: 19, fontWeight: '700', lineHeight: 24, marginBottom: 8 },

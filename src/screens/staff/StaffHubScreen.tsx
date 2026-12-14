@@ -55,12 +55,12 @@ export default function StaffHubScreen() {
         <TouchableOpacity
           style={styles.card}
           activeOpacity={0.85}
-          onPress={() => navigation.navigate('StaffValidate')}
+          onPress={() => navigation.navigate('AdminBanners')}
         >
-          <Ionicons name="qr-code-outline" size={28} color={Colors.gold} />
+          <Ionicons name="images-outline" size={28} color={Colors.gold} />
           <View style={styles.cardText}>
-            <Text style={styles.cardTitle}>{t('staff.validateTitle')}</Text>
-            <Text style={styles.cardBody}>{t('staff.validateHint')}</Text>
+            <Text style={styles.cardTitle}>{t('staff.bannersTitle')}</Text>
+            <Text style={styles.cardBody}>{t('staff.bannersHubHint')}</Text>
           </View>
           <Ionicons name="chevron-forward" size={22} color="#999" />
         </TouchableOpacity>

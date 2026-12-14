@@ -33,7 +33,7 @@ import NotificationsScreen from '../screens/profile/NotificationsScreen';
 import HelpScreen from '../screens/profile/HelpScreen';
 import LegalScreen from '../screens/profile/LegalScreen';
 import StaffHubScreen from '../screens/staff/StaffHubScreen';
-import StaffValidateScreen from '../screens/staff/StaffValidateScreen';
+import AdminBannersScreen from '../screens/staff/AdminBannersScreen';
 import AdminOffersScreen from '../screens/staff/AdminOffersScreen';
 import StaffRemovePointsScreen from '../screens/staff/StaffRemovePointsScreen';
 import AdminMenuScreen from '../screens/staff/AdminMenuScreen';
@@ -179,7 +179,7 @@ function ProfileStackNavigator() {
       <ProfileStack.Screen name="Terms"         component={LegalScreen} />
       <ProfileStack.Screen name="Privacy"       component={LegalScreen} />
       <ProfileStack.Screen name="StaffHub"      component={StaffHubScreen} />
-      <ProfileStack.Screen name="StaffValidate" component={StaffValidateScreen} />
+      <ProfileStack.Screen name="AdminBanners" component={AdminBannersScreen} />
       <ProfileStack.Screen name="StaffRemovePoints" component={StaffRemovePointsScreen} />
       <ProfileStack.Screen name="AdminOffers"   component={AdminOffersScreen} />
       <ProfileStack.Screen name="AdminMenu"     component={AdminMenuScreen} />

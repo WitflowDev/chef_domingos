@@ -9,6 +9,9 @@ export type HomeBanner = {
   tagPt: string;
   tagEn: string;
   imageUrl: string | null;
+  discountId: string | null;
+  imageFocusX: number;
+  imageFocusY: number;
   sortOrder: number;
 };
 

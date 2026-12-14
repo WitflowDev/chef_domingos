@@ -14,6 +14,7 @@ export type ProfileStackParamList = {
   Privacy: undefined;
   StaffHub: undefined;
   StaffValidate: undefined;
+  AdminBanners: undefined;
   AdminOffers: undefined;
   AdminMenu: undefined;
   StaffRemovePoints: undefined;

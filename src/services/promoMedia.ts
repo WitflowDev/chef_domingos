@@ -3,12 +3,17 @@ import { supabase } from '../lib/supabase';
 import type { HomeBanner } from '../lib/homeBanners';
 
 const BUCKET = 'loyalty-media';
+const LINE = '\u001f';
 
 export type DiscountPresentation = {
   catalogId: string;
   titlePt: string | null;
   titleEn: string | null;
+  subtitlePt: string | null;
+  subtitleEn: string | null;
   imageUrl: string | null;
+  imageFocusX: number;
+  imageFocusY: number;
 };
 
 type PresentationRow = {
@@ -34,22 +39,32 @@ function requireClient() {
 }
 
 function mapPresentation(row: PresentationRow): DiscountPresentation {
+  const portuguese = unpackTitle(row.title_pt);
+  const english = unpackTitle(row.title_en);
   return {
     catalogId: row.catalog_id,
-    titlePt: row.title_pt,
-    titleEn: row.title_en,
+    titlePt: portuguese.text,
+    titleEn: english.text,
+    subtitlePt: portuguese.extra,
+    subtitleEn: english.extra,
     imageUrl: row.image_url,
+    imageFocusX: portuguese.focus.x,
+    imageFocusY: portuguese.focus.y,
   };
 }
 
 function mapBanner(row: BannerRow): HomeBanner {
+  const portuguese = unpackTag(row.tag_pt);
   return {
     id: row.id,
     titlePt: row.title_pt,
     titleEn: row.title_en,
-    tagPt: row.tag_pt,
+    tagPt: portuguese.subtitle,
     tagEn: row.tag_en,
     imageUrl: row.image_url,
+    discountId: portuguese.discountId,
+    imageFocusX: portuguese.focus.x,
+    imageFocusY: portuguese.focus.y,
     sortOrder: row.sort_order,
   };
 }
@@ -67,8 +82,8 @@ export async function saveDiscountPresentation(input: DiscountPresentation): Pro
   const client = requireClient();
   const { error } = await client.from('discount_presentation').upsert({
     catalog_id: input.catalogId,
-    title_pt: blankToNull(input.titlePt),
-    title_en: blankToNull(input.titleEn),
+    title_pt: packTitle(input.titlePt, input.subtitlePt, { x: input.imageFocusX, y: input.imageFocusY }),
+    title_en: packTitle(input.titleEn, input.subtitleEn, null),
     image_url: blankToNull(input.imageUrl),
     updated_at: new Date().toISOString(),
   });
@@ -101,7 +116,7 @@ export async function createHomeBanner(input: Omit<HomeBanner, 'id' | 'sortOrder
     .insert({
       title_pt: input.titlePt.trim(),
       title_en: input.titleEn.trim(),
-      tag_pt: input.tagPt.trim(),
+      tag_pt: packTag(input.tagPt, input.discountId, { x: input.imageFocusX, y: input.imageFocusY }),
       tag_en: input.tagEn.trim(),
       image_url: blankToNull(input.imageUrl),
       sort_order: sortOrder,
@@ -119,7 +134,7 @@ export async function updateHomeBanner(banner: HomeBanner): Promise<void> {
     .update({
       title_pt: banner.titlePt.trim(),
       title_en: banner.titleEn.trim(),
-      tag_pt: banner.tagPt.trim(),
+      tag_pt: packTag(banner.tagPt, banner.discountId, { x: banner.imageFocusX, y: banner.imageFocusY }),
       tag_en: banner.tagEn.trim(),
       image_url: blankToNull(banner.imageUrl),
     })
@@ -138,6 +153,8 @@ export async function pickPromoPhoto(): Promise<string | null> {
   if (!permission.granted) throw new Error('PHOTO_PERMISSION');
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
+    allowsEditing: true,
+    aspect: [1, 1],
     quality: 0.75,
   });
   if (result.canceled || result.assets.length === 0) return null;
@@ -160,6 +177,82 @@ export async function uploadPromoImage(uri: string, folder: string): Promise<str
   if (error) throw error;
   const { data } = client.storage.from(BUCKET).getPublicUrl(path);
   return data.publicUrl;
+}
+
+const CENTER = { x: 0.5, y: 0.5 };
+
+function formatFocus(focus: { x: number; y: number } | null): string {
+  if (!focus) return '';
+  const x = clampUnit(focus.x);
+  const y = clampUnit(focus.y);
+  if (x === 0.5 && y === 0.5) return '';
+  return `${x.toFixed(3)},${y.toFixed(3)}`;
+}
+
+function parseFocus(value: string): { x: number; y: number } | null {
+  const match = value.match(/^(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/);
+  if (!match) return null;
+  const x = Number(match[1]);
+  const y = Number(match[2]);
+  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1 || y < 0 || y > 1) return null;
+  return { x, y };
+}
+
+function packTitle(title: string | null, subtitle: string | null, focus: { x: number; y: number } | null): string | null {
+  const main = title?.trim() ?? '';
+  const second = subtitle?.trim() ?? '';
+  const placed = formatFocus(focus);
+  if (!main && !second && !placed) return null;
+  if (!second && !placed) return main;
+  if (!placed) return `${main}${LINE}${second}`;
+  return `${main}${LINE}${second}${LINE}${placed}`;
+}
+
+function unpackTitle(value: string | null): { text: string | null; extra: string | null; focus: { x: number; y: number } } {
+  if (!value) return { text: null, extra: null, focus: CENTER };
+  const parts = value.split(LINE);
+  let focus = CENTER;
+  const placed = parseFocus(parts[parts.length - 1] ?? '');
+  if (placed && parts.length > 1) {
+    focus = placed;
+    parts.pop();
+  }
+  return {
+    text: parts[0] || null,
+    extra: parts.slice(1).join(LINE) || null,
+    focus,
+  };
+}
+
+function packTag(subtitle: string, discountId: string | null, focus: { x: number; y: number } | null): string {
+  const placed = formatFocus(focus);
+  const parts = [subtitle.trim()];
+  if (discountId || placed) parts.push(discountId ?? '');
+  if (placed) parts.push(placed);
+  return parts.join(LINE);
+}
+
+function unpackTag(value: string): { subtitle: string; discountId: string | null; focus: { x: number; y: number } } {
+  if (!value) return { subtitle: '', discountId: null, focus: CENTER };
+  const parts = value.split(LINE);
+  let focus = CENTER;
+  const placed = parseFocus(parts[parts.length - 1] ?? '');
+  if (placed && parts.length > 1) {
+    focus = placed;
+    parts.pop();
+  }
+  let discountId: string | null = null;
+  const tail = parts[parts.length - 1] ?? '';
+  if (/^(money|percent)-[\w-]+$/.test(tail) && (parts.length > 1 || value.startsWith(LINE))) {
+    discountId = tail;
+    parts.pop();
+  }
+  while (parts.length > 0 && parts[parts.length - 1] === '' && parts.length > 1) parts.pop();
+  return { subtitle: parts.join(LINE), discountId, focus };
+}
+
+function clampUnit(value: number): number {
+  return Math.min(1, Math.max(0, value));
 }
 
 function blankToNull(value: string | null): string | null {

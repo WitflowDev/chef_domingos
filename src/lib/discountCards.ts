@@ -26,12 +26,7 @@ export function discountCardTheme(id: string): DiscountCardTheme {
   return DARK_CARDS.has(id) ? 'dark' : 'light';
 }
 
-function presentationTitle(
-  presentation: { titlePt: string | null; titleEn: string | null } | null | undefined,
-  language: string,
-): string | null {
-  const portuguese = presentation?.titlePt?.trim() ?? '';
-  const english = presentation?.titleEn?.trim() ?? '';
+function localizedLine(portuguese: string, english: string, language: string): string | null {
   const chosen = language.toLowerCase().startsWith('en')
     ? english || portuguese
     : portuguese || english;
@@ -58,10 +53,25 @@ export function discountCustomerCopy(
   t: (key: string, options?: Record<string, unknown>) => string,
   options?: {
     language?: string;
-    presentation?: { titlePt: string | null; titleEn: string | null } | null;
+    presentation?: {
+      titlePt: string | null;
+      titleEn: string | null;
+      subtitlePt?: string | null;
+      subtitleEn?: string | null;
+    } | null;
   },
 ) {
-  const customTitle = presentationTitle(options?.presentation, options?.language ?? 'pt');
+  const language = options?.language ?? 'pt';
+  const customTitle = localizedLine(
+    options?.presentation?.titlePt?.trim() ?? '',
+    options?.presentation?.titleEn?.trim() ?? '',
+    language,
+  );
+  const customSubtitle = localizedLine(
+    options?.presentation?.subtitlePt?.trim() ?? '',
+    options?.presentation?.subtitleEn?.trim() ?? '',
+    language,
+  );
   const till = {
     title: customTitle ?? t(`staff.catalogItems.${discount.id}`),
     description: t('rewards.tillDiscountDescription', { count: discount.pointsCost ?? 0 }),
@@ -72,13 +82,13 @@ export function discountCustomerCopy(
       return {
         title: customTitle ?? t(`offers.${offerKey}.title`),
         description: t(`offers.${offerKey}.description`),
-        restaurantName: t(`offers.${offerKey}.tag`),
+        restaurantName: customSubtitle ?? t(`offers.${offerKey}.tag`),
       };
     }
     case 'percent':
-      return { ...till, restaurantName: t('staff.catalogPercent') };
+      return { ...till, restaurantName: customSubtitle ?? t('staff.catalogPercent') };
     case 'article':
-      return { ...till, restaurantName: t('staff.catalogArticle') };
+      return { ...till, restaurantName: customSubtitle ?? t('staff.catalogArticle') };
     default: {
       const unexpected: never = discount.kind;
       return unexpected;

@@ -10,16 +10,16 @@ import {
   RefreshControl,
   Switch,
   Share,
-  TextInput,
-  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Colors } from '../../lib/theme';
 import { PageBackground } from '../../components/ScreenWrapper';
+import { PairedLanguageFields } from '../../components/PairedLanguageFields';
+import { CENTER_FOCUS, PromoCardImage } from '../../components/PromoCardImage';
 import { discountCardImage, discountCustomerCopy } from '../../lib/discountCards';
-import { bannerCopy, homeBannerImage, type HomeBanner } from '../../lib/homeBanners';
+import { fillMissingTranslation } from '../../lib/translateText';
 import {
   POS_DISCOUNT_CATALOG,
   POS_DISCOUNT_KINDS,
@@ -36,13 +36,9 @@ import {
   type DiscountVisibilityRow,
 } from '../../services/lkm/rewardOffers';
 import {
-  createHomeBanner,
-  deleteHomeBanner,
   listDiscountPresentations,
-  listHomeBanners,
   pickPromoPhoto,
   saveDiscountPresentation,
-  updateHomeBanner,
   uploadPromoImage,
   type DiscountPresentation,
 } from '../../services/promoMedia';
@@ -50,10 +46,23 @@ import { hasAdminAccess } from '../../lib/adminAccess';
 import { useAuthStore } from '../../store/authStore';
 import { useUserStore } from '../../store/userStore';
 
-type NameDraft = { titlePt: string; titleEn: string };
-type BannerFields = { titlePt: string; titleEn: string; tagPt: string; tagEn: string };
+type CopyDraft = {
+  titlePt: string;
+  titleEn: string;
+  subtitlePt: string;
+  subtitleEn: string;
+  imageFocusX: number;
+  imageFocusY: number;
+};
 
-const EMPTY_BANNER: BannerFields = { titlePt: '', titleEn: '', tagPt: '', tagEn: '' };
+const EMPTY_COPY: CopyDraft = {
+  titlePt: '',
+  titleEn: '',
+  subtitlePt: '',
+  subtitleEn: '',
+  imageFocusX: CENTER_FOCUS.x,
+  imageFocusY: CENTER_FOCUS.y,
+};
 
 function kindLabelKey(kind: PosDiscountKind): 'staff.catalogMoney' | 'staff.catalogPercent' | 'staff.catalogArticle' {
   switch (kind) {
@@ -81,15 +90,6 @@ function visibilityFor(
   };
 }
 
-function bannerFields(banner: HomeBanner): BannerFields {
-  return {
-    titlePt: banner.titlePt,
-    titleEn: banner.titleEn,
-    tagPt: banner.tagPt,
-    tagEn: banner.tagEn,
-  };
-}
-
 function errorText(err: unknown, fallback: string, permission: string): string {
   const message = err instanceof Error ? err.message : '';
   if (message === 'PHOTO_PERMISSION') return permission;
@@ -110,31 +110,29 @@ export default function AdminOffersScreen() {
 
   const [saved, setSaved] = useState<Map<string, DiscountVisibilityRow>>(new Map());
   const [presentations, setPresentations] = useState<Map<string, DiscountPresentation>>(new Map());
-  const [nameDrafts, setNameDrafts] = useState<Record<string, NameDraft>>({});
-  const [banners, setBanners] = useState<HomeBanner[]>([]);
-  const [bannerDrafts, setBannerDrafts] = useState<Record<string, BannerFields>>({});
-  const [bannerPhotos, setBannerPhotos] = useState<Record<string, string>>({});
-  const [newBanner, setNewBanner] = useState<BannerFields>(EMPTY_BANNER);
-  const [newPhoto, setNewPhoto] = useState<string | null>(null);
+  const [copyDrafts, setCopyDrafts] = useState<Record<string, CopyDraft>>({});
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [rows, presentationRows, bannerRows] = await Promise.all([
+      const [rows, presentationRows] = await Promise.all([
         listDiscountVisibility(),
         listDiscountPresentations(),
-        listHomeBanners(),
       ]);
       setSaved(new Map(rows.map((row) => [row.catalogId, row])));
       setPresentations(new Map(presentationRows.map((row) => [row.catalogId, row])));
-      setNameDrafts(Object.fromEntries(
-        presentationRows.map((row) => [row.catalogId, { titlePt: row.titlePt ?? '', titleEn: row.titleEn ?? '' }]),
+      setCopyDrafts(Object.fromEntries(
+        presentationRows.map((row) => [row.catalogId, {
+          titlePt: row.titlePt ?? '',
+          titleEn: row.titleEn ?? '',
+          subtitlePt: row.subtitlePt ?? '',
+          subtitleEn: row.subtitleEn ?? '',
+          imageFocusX: row.imageFocusX,
+          imageFocusY: row.imageFocusY,
+        }]),
       ));
-      setBanners(bannerRows);
-      setBannerDrafts(Object.fromEntries(bannerRows.map((banner) => [banner.id, bannerFields(banner)])));
-      setBannerPhotos({});
     } catch (err) {
       Alert.alert(t('common.error'), errorText(err, t('common.error'), t('staff.photoPermission')));
     } finally {
@@ -168,24 +166,41 @@ export default function AdminOffersScreen() {
     }
   };
 
-  const draftFor = (discountId: string): NameDraft => nameDrafts[discountId] ?? { titlePt: '', titleEn: '' };
+  const draftFor = (discountId: string): CopyDraft => copyDrafts[discountId] ?? EMPTY_COPY;
 
   const saveName = async (discount: PosDiscount) => {
     const draft = draftFor(discount.id);
     const current = presentations.get(discount.id);
     setSavingId(`name-${discount.id}`);
     try {
+      const title = await fillMissingTranslation(draft.titlePt, draft.titleEn);
+      const subtitle = await fillMissingTranslation(draft.subtitlePt, draft.subtitleEn);
+      const savedDraft: CopyDraft = {
+        titlePt: title.pt,
+        titleEn: title.en,
+        subtitlePt: subtitle.pt,
+        subtitleEn: subtitle.en,
+        imageFocusX: draft.imageFocusX,
+        imageFocusY: draft.imageFocusY,
+      };
       const next: DiscountPresentation = {
         catalogId: discount.id,
-        titlePt: draft.titlePt,
-        titleEn: draft.titleEn,
+        titlePt: savedDraft.titlePt,
+        titleEn: savedDraft.titleEn,
+        subtitlePt: savedDraft.subtitlePt,
+        subtitleEn: savedDraft.subtitleEn,
         imageUrl: current?.imageUrl ?? null,
+        imageFocusX: savedDraft.imageFocusX,
+        imageFocusY: savedDraft.imageFocusY,
       };
       await saveDiscountPresentation(next);
+      setCopyDrafts((currentDrafts) => ({ ...currentDrafts, [discount.id]: savedDraft }));
       setPresentations((map) => new Map(map).set(discount.id, {
         ...next,
-        titlePt: draft.titlePt.trim() || null,
-        titleEn: draft.titleEn.trim() || null,
+        titlePt: savedDraft.titlePt || null,
+        titleEn: savedDraft.titleEn || null,
+        subtitlePt: savedDraft.subtitlePt || null,
+        subtitleEn: savedDraft.subtitleEn || null,
       }));
       Alert.alert(t('staff.nameSaved'));
     } catch (err) {
@@ -206,13 +221,23 @@ export default function AdminOffersScreen() {
         catalogId: discount.id,
         titlePt: draft.titlePt,
         titleEn: draft.titleEn,
+        subtitlePt: draft.subtitlePt,
+        subtitleEn: draft.subtitleEn,
         imageUrl,
+        imageFocusX: CENTER_FOCUS.x,
+        imageFocusY: CENTER_FOCUS.y,
       };
       await saveDiscountPresentation(next);
+      setCopyDrafts((currentDrafts) => ({
+        ...currentDrafts,
+        [discount.id]: { ...draft, imageFocusX: CENTER_FOCUS.x, imageFocusY: CENTER_FOCUS.y },
+      }));
       setPresentations((map) => new Map(map).set(discount.id, {
         ...next,
         titlePt: draft.titlePt.trim() || null,
         titleEn: draft.titleEn.trim() || null,
+        subtitlePt: draft.subtitlePt.trim() || null,
+        subtitleEn: draft.subtitleEn.trim() || null,
       }));
       Alert.alert(t('staff.photoSaved'));
     } catch (err) {
@@ -220,97 +245,6 @@ export default function AdminOffersScreen() {
     } finally {
       setSavingId(null);
     }
-  };
-
-  const pickNewBannerPhoto = async () => {
-    try {
-      const uri = await pickPromoPhoto();
-      if (uri) setNewPhoto(uri);
-    } catch (err) {
-      Alert.alert(t('common.error'), errorText(err, t('common.error'), t('staff.photoPermission')));
-    }
-  };
-
-  const addBanner = async () => {
-    if (!newBanner.titlePt.trim() || !newBanner.titleEn.trim()) {
-      Alert.alert(t('common.error'), t('staff.bannerNeedTitle'));
-      return;
-    }
-    if (!newPhoto) {
-      Alert.alert(t('common.error'), t('staff.bannerNeedPhoto'));
-      return;
-    }
-    setSavingId('banner-new');
-    try {
-      const imageUrl = await uploadPromoImage(newPhoto, 'banners');
-      const created = await createHomeBanner({ ...newBanner, imageUrl });
-      setBanners((current) => [...current, created]);
-      setBannerDrafts((current) => ({ ...current, [created.id]: bannerFields(created) }));
-      setNewBanner(EMPTY_BANNER);
-      setNewPhoto(null);
-    } catch (err) {
-      Alert.alert(t('common.error'), errorText(err, t('common.error'), t('staff.photoPermission')));
-    } finally {
-      setSavingId(null);
-    }
-  };
-
-  const changeBannerPhoto = async (bannerId: string) => {
-    try {
-      const uri = await pickPromoPhoto();
-      if (uri) setBannerPhotos((current) => ({ ...current, [bannerId]: uri }));
-    } catch (err) {
-      Alert.alert(t('common.error'), errorText(err, t('common.error'), t('staff.photoPermission')));
-    }
-  };
-
-  const saveBanner = async (banner: HomeBanner) => {
-    const draft = bannerDrafts[banner.id] ?? bannerFields(banner);
-    if (!draft.titlePt.trim() || !draft.titleEn.trim()) {
-      Alert.alert(t('common.error'), t('staff.bannerNeedTitle'));
-      return;
-    }
-    setSavingId(`banner-${banner.id}`);
-    try {
-      const localPhoto = bannerPhotos[banner.id];
-      const imageUrl = localPhoto ? await uploadPromoImage(localPhoto, 'banners') : banner.imageUrl;
-      const next: HomeBanner = { ...banner, ...draft, imageUrl };
-      await updateHomeBanner(next);
-      setBanners((current) => current.map((item) => (item.id === banner.id ? next : item)));
-      setBannerPhotos((current) => {
-        const copy = { ...current };
-        delete copy[banner.id];
-        return copy;
-      });
-      Alert.alert(t('staff.bannerSaved'));
-    } catch (err) {
-      Alert.alert(t('common.error'), errorText(err, t('common.error'), t('staff.photoPermission')));
-    } finally {
-      setSavingId(null);
-    }
-  };
-
-  const removeBanner = (banner: HomeBanner) => {
-    Alert.alert(t('staff.deleteBannerTitle'), t('staff.deleteBannerBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('staff.deleteBanner'),
-        style: 'destructive',
-        onPress: () => {
-          void (async () => {
-            setSavingId(`banner-${banner.id}`);
-            try {
-              await deleteHomeBanner(banner.id);
-              setBanners((current) => current.filter((item) => item.id !== banner.id));
-            } catch (err) {
-              Alert.alert(t('common.error'), errorText(err, t('common.error'), t('staff.photoPermission')));
-            } finally {
-              setSavingId(null);
-            }
-          })();
-        },
-      },
-    ]);
   };
 
   const shareCatalog = () => {
@@ -347,6 +281,7 @@ export default function AdminOffersScreen() {
 
         <Text style={styles.title}>{t('staff.manageOffers')}</Text>
         <Text style={styles.hint}>{t('staff.manageOffersHint')}</Text>
+        <Text style={styles.hint}>{t('staff.autoTranslateHint')}</Text>
 
         <View style={styles.sectionHead}>
           <Text style={styles.sectionTitle}>{t('staff.catalogTitle')}</Text>
@@ -374,7 +309,6 @@ export default function AdminOffersScreen() {
                 return (
                   <View key={discount.id} style={styles.card}>
                     <View style={styles.cardHead}>
-                      <Image source={discountCardImage(discount.id, presentation?.imageUrl)} style={styles.thumb} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.offerTitle}>{copy.title}</Text>
                         <Text style={styles.offerMeta}>
@@ -387,24 +321,35 @@ export default function AdminOffersScreen() {
                       </View>
                       {busy ? <ActivityIndicator color={Colors.gold} /> : null}
                     </View>
-                    <TextInput
-                      style={styles.input}
-                      value={draft.titlePt}
-                      placeholder={t('staff.discountNamePt')}
-                      placeholderTextColor="#9a9288"
-                      onChangeText={(titlePt) => setNameDrafts((current) => ({
+                    <View style={styles.preview}>
+                      <PromoCardImage
+                        source={discountCardImage(discount.id, presentation?.imageUrl)}
+                        focus={{ x: draft.imageFocusX, y: draft.imageFocusY }}
+                        onFocusChange={(next) => setCopyDrafts((current) => ({
+                          ...current,
+                          [discount.id]: {
+                            ...(current[discount.id] ?? draft),
+                            imageFocusX: next.x,
+                            imageFocusY: next.y,
+                          },
+                        }))}
+                      />
+                      <Text style={styles.dragHint}>{t('staff.dragPhoto')}</Text>
+                    </View>
+                    <PairedLanguageFields
+                      label={t('staff.fieldTitle')}
+                      value={{ pt: draft.titlePt, en: draft.titleEn }}
+                      onChange={(next) => setCopyDrafts((current) => ({
                         ...current,
-                        [discount.id]: { ...(current[discount.id] ?? draft), titlePt },
+                        [discount.id]: { ...(current[discount.id] ?? draft), titlePt: next.pt, titleEn: next.en },
                       }))}
                     />
-                    <TextInput
-                      style={styles.input}
-                      value={draft.titleEn}
-                      placeholder={t('staff.discountNameEn')}
-                      placeholderTextColor="#9a9288"
-                      onChangeText={(titleEn) => setNameDrafts((current) => ({
+                    <PairedLanguageFields
+                      label={t('staff.fieldSubtitle')}
+                      value={{ pt: draft.subtitlePt, en: draft.subtitleEn }}
+                      onChange={(next) => setCopyDrafts((current) => ({
                         ...current,
-                        [discount.id]: { ...(current[discount.id] ?? draft), titleEn },
+                        [discount.id]: { ...(current[discount.id] ?? draft), subtitlePt: next.pt, subtitleEn: next.en },
                       }))}
                     />
                     <View style={styles.actionRow}>
@@ -433,109 +378,6 @@ export default function AdminOffersScreen() {
             </View>
           );
         })}
-
-        <Text style={[styles.sectionTitle, styles.bannerHeading]}>{t('staff.bannersTitle')}</Text>
-        <Text style={styles.hint}>{t('staff.bannersHint')}</Text>
-
-        {banners.map((banner) => {
-          const draft = bannerDrafts[banner.id] ?? bannerFields(banner);
-          const localPhoto = bannerPhotos[banner.id];
-          const preview = localPhoto ? { uri: localPhoto } : homeBannerImage(banner);
-          const busy = savingId === `banner-${banner.id}`;
-          const copy = bannerCopy({ ...banner, ...draft }, i18n.language);
-          return (
-            <View key={banner.id} style={styles.card}>
-              <View style={styles.cardHead}>
-                <Image source={preview} style={styles.thumb} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.offerTitle}>{copy.title}</Text>
-                  {copy.tag ? <Text style={styles.offerMeta}>{copy.tag}</Text> : null}
-                </View>
-                {busy ? <ActivityIndicator color={Colors.gold} /> : null}
-              </View>
-              <TextInput
-                style={styles.input}
-                value={draft.titlePt}
-                placeholder={t('staff.bannerTitlePt')}
-                placeholderTextColor="#9a9288"
-                onChangeText={(titlePt) => setBannerDrafts((current) => ({ ...current, [banner.id]: { ...(current[banner.id] ?? draft), titlePt } }))}
-              />
-              <TextInput
-                style={styles.input}
-                value={draft.titleEn}
-                placeholder={t('staff.bannerTitleEn')}
-                placeholderTextColor="#9a9288"
-                onChangeText={(titleEn) => setBannerDrafts((current) => ({ ...current, [banner.id]: { ...(current[banner.id] ?? draft), titleEn } }))}
-              />
-              <TextInput
-                style={styles.input}
-                value={draft.tagPt}
-                placeholder={t('staff.bannerTagPt')}
-                placeholderTextColor="#9a9288"
-                onChangeText={(tagPt) => setBannerDrafts((current) => ({ ...current, [banner.id]: { ...(current[banner.id] ?? draft), tagPt } }))}
-              />
-              <TextInput
-                style={styles.input}
-                value={draft.tagEn}
-                placeholder={t('staff.bannerTagEn')}
-                placeholderTextColor="#9a9288"
-                onChangeText={(tagEn) => setBannerDrafts((current) => ({ ...current, [banner.id]: { ...(current[banner.id] ?? draft), tagEn } }))}
-              />
-              <View style={styles.actionRow}>
-                <TouchableOpacity style={styles.secondaryBtn} disabled={busy} onPress={() => { void changeBannerPhoto(banner.id); }}>
-                  <Text style={styles.secondaryBtnText}>{t('staff.changePhoto')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.primaryBtn} disabled={busy} onPress={() => { void saveBanner(banner); }}>
-                  <Text style={styles.primaryBtnText}>{t('staff.saveBanner')}</Text>
-                </TouchableOpacity>
-              </View>
-              <TouchableOpacity disabled={busy} onPress={() => removeBanner(banner)}>
-                <Text style={styles.deleteText}>{t('staff.deleteBanner')}</Text>
-              </TouchableOpacity>
-            </View>
-          );
-        })}
-
-        <View style={styles.card}>
-          <Text style={styles.offerTitle}>{t('staff.addBanner')}</Text>
-          {newPhoto ? <Image source={{ uri: newPhoto }} style={styles.newPreview} /> : null}
-          <TextInput
-            style={styles.input}
-            value={newBanner.titlePt}
-            placeholder={t('staff.bannerTitlePt')}
-            placeholderTextColor="#9a9288"
-            onChangeText={(titlePt) => setNewBanner((current) => ({ ...current, titlePt }))}
-          />
-          <TextInput
-            style={styles.input}
-            value={newBanner.titleEn}
-            placeholder={t('staff.bannerTitleEn')}
-            placeholderTextColor="#9a9288"
-            onChangeText={(titleEn) => setNewBanner((current) => ({ ...current, titleEn }))}
-          />
-          <TextInput
-            style={styles.input}
-            value={newBanner.tagPt}
-            placeholder={t('staff.bannerTagPt')}
-            placeholderTextColor="#9a9288"
-            onChangeText={(tagPt) => setNewBanner((current) => ({ ...current, tagPt }))}
-          />
-          <TextInput
-            style={styles.input}
-            value={newBanner.tagEn}
-            placeholder={t('staff.bannerTagEn')}
-            placeholderTextColor="#9a9288"
-            onChangeText={(tagEn) => setNewBanner((current) => ({ ...current, tagEn }))}
-          />
-          <View style={styles.actionRow}>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={() => { void pickNewBannerPhoto(); }}>
-              <Text style={styles.secondaryBtnText}>{t('staff.changePhoto')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.primaryBtn} disabled={savingId === 'banner-new'} onPress={() => { void addBanner(); }}>
-              <Text style={styles.primaryBtnText}>{t('staff.addBanner')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
       </ScrollView>
     </View>
   );
@@ -578,7 +420,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  thumb: { width: 72, height: 72, borderRadius: 10, backgroundColor: '#f3efe8' },
+  preview: { height: 132, marginTop: 8, justifyContent: 'center' },
+  dragHint: { fontSize: 12, color: '#757575', marginRight: 132, lineHeight: 16 },
   newPreview: { width: '100%', height: 140, borderRadius: 10, marginTop: 10, backgroundColor: '#f3efe8' },
   offerTitle: { fontSize: 16, fontWeight: '600', color: Colors.textPrimary },
   offerMeta: { fontSize: 13, color: '#757575', marginTop: 2 },
