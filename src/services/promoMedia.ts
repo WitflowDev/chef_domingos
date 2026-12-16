@@ -1,9 +1,11 @@
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '../lib/supabase';
 import type { HomeBanner } from '../lib/homeBanners';
+import type { RestaurantId } from '../lib/menuI18n';
 
 const BUCKET = 'loyalty-media';
 const LINE = '\u001f';
+const RESTAURANT_HIDDEN_PREFIX = 'restaurant-hidden:';
 
 export type DiscountPresentation = {
   catalogId: string;
@@ -75,7 +77,32 @@ export async function listDiscountPresentations(): Promise<DiscountPresentation[
     .from('discount_presentation')
     .select('catalog_id, title_pt, title_en, image_url');
   if (error) throw error;
-  return ((data ?? []) as PresentationRow[]).map(mapPresentation);
+  return ((data ?? []) as PresentationRow[])
+    .filter((row) => !row.catalog_id.startsWith(RESTAURANT_HIDDEN_PREFIX))
+    .map(mapPresentation);
+}
+
+export async function isRestaurantHidden(restaurantId: RestaurantId): Promise<boolean> {
+  const client = requireClient();
+  const { data, error } = await client
+    .from('discount_presentation')
+    .select('title_pt')
+    .eq('catalog_id', `${RESTAURANT_HIDDEN_PREFIX}${restaurantId}`)
+    .maybeSingle();
+  if (error) return false;
+  return (data as { title_pt: string | null } | null)?.title_pt === '1';
+}
+
+export async function setRestaurantHidden(restaurantId: RestaurantId, hidden: boolean): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from('discount_presentation').upsert({
+    catalog_id: `${RESTAURANT_HIDDEN_PREFIX}${restaurantId}`,
+    title_pt: hidden ? '1' : '0',
+    title_en: null,
+    image_url: null,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw error;
 }
 
 export async function saveDiscountPresentation(input: DiscountPresentation): Promise<void> {

@@ -4,6 +4,7 @@ import type { RestaurantId } from '../lib/menuI18n';
 
 const PORTUGUESE_LAB_LOGO = require('../assets/portuguese-lab-logo.png');
 const PIZZA_LAB_LOGO = require('../assets/pizza-lab-logo.png');
+const ARROZ_COM_ALMA_LOGO = require('../assets/arroz-com-alma-logo.png');
 
 interface RestaurantLogoProps {
   restaurantId: RestaurantId;
@@ -16,6 +17,8 @@ function logoFor(restaurantId: RestaurantId): { source: number; label: string } 
       return { source: PORTUGUESE_LAB_LOGO, label: 'Portuguese Lab' };
     case 'pizzaLab':
       return { source: PIZZA_LAB_LOGO, label: 'Pizza Lab' };
+    case 'menuChefe':
+      return { source: ARROZ_COM_ALMA_LOGO, label: 'Arroz com Alma' };
     default: {
       const _exhaustive: never = restaurantId;
       return _exhaustive;

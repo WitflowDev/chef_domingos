@@ -113,7 +113,8 @@
     "emptyCategory": "Sem itens nesta categoria.",
     "restaurants": {
       "portugueseLab": "Portuguese Lab",
-      "pizzaLab": "Pizza Lab"
+      "pizzaLab": "Pizza Lab",
+      "menuChefe": "Arroz com Alma"
     },
     "portugueseLab": {
       "categories": {
@@ -716,6 +717,79 @@
           "price": "5,50€"
         }
       }
+    },
+    "menuChefe": {
+      "tagline": "Tacho de Arroz",
+      "categories": {
+        "menus": "Menus com Tacho de Arroz"
+      },
+      "items": {
+        "polvoAlgarvio": {
+          "name": "Polvo algarvio com manteiga de alho",
+          "price": "18,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "tirasChocoPanadas": {
+          "name": "Tiras de choco panadas",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "pataniscasBacalhau": {
+          "name": "Pataniscas de bacalhau (2 un.)",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "pasteisBacalhau": {
+          "name": "Pastéis de bacalhau",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "pastelFolhadoChaves": {
+          "name": "Pastel folhado de Chaves",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "tirasFrangoPanadas": {
+          "name": "Tiras de frango panadas",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "fileteDourada": {
+          "name": "Filete de dourada com manteiga de alho",
+          "price": "13,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "filetePescada": {
+          "name": "Filete de pescada com manteiga de alho",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "alheiraMirandela": {
+          "name": "Alheira de Mirandela com ovo",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "croquetesCarne": {
+          "name": "Croquetes de carne",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "bifesPorcoPanados": {
+          "name": "Bifes de porco panados",
+          "price": "12,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "arrozFornoChefe": {
+          "name": "Arroz de forno à chefe",
+          "price": "13,50€",
+          "description": "Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        },
+        "mistoLusitano": {
+          "name": "Misto lusitano",
+          "price": "13,50€",
+          "description": "1 filete de pescada, 6 tiras de choco e 1 pastel de bacalhau. Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz."
+        }
+      }
     }
   },
   "wallet": {
@@ -955,6 +1029,11 @@
     "menuShowBody": "\"{{name}}\" volta a aparecer no menu dos clientes.",
     "menuShow": "Mostrar",
     "menuShowOnApp": "Mostrar no menu do cliente",
+    "restaurantVisibleBadge": "Visível na app",
+    "restaurantHiddenBadge": "Oculto dos clientes",
+    "restaurantVisibilityHint": "Controle se o Arroz com Alma aparece na página inicial dos clientes.",
+    "restaurantHideBtn": "Ocultar restaurante da página inicial",
+    "restaurantShowBtn": "Mostrar restaurante na página inicial",
     "kindPromo": "Promoção menu",
     "kindMoney": "Vale em pontos",
     "pickRestaurant": "Restaurante",

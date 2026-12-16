@@ -1,4 +1,4 @@
-export const RESTAURANT_IDS = ['portugueseLab', 'pizzaLab'] as const;
+export const RESTAURANT_IDS = ['portugueseLab', 'pizzaLab', 'menuChefe'] as const;
 export type RestaurantId = (typeof RESTAURANT_IDS)[number];
 
 export interface RestaurantMenuConfig {
@@ -205,6 +205,27 @@ export const RESTAURANT_MENUS: Record<RestaurantId, RestaurantMenuConfig> = {
         'jarroSangriaBranca',
         'cafe',
         'descafeinado',
+      ],
+    },
+  },
+  menuChefe: {
+    defaultCategory: 'menus',
+    categories: ['menus'],
+    items: {
+      menus: [
+        'polvoAlgarvio',
+        'tirasChocoPanadas',
+        'pataniscasBacalhau',
+        'pasteisBacalhau',
+        'pastelFolhadoChaves',
+        'tirasFrangoPanadas',
+        'fileteDourada',
+        'filetePescada',
+        'alheiraMirandela',
+        'croquetesCarne',
+        'bifesPorcoPanados',
+        'arrozFornoChefe',
+        'mistoLusitano',
       ],
     },
   },

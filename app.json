@@ -2,7 +2,7 @@
   "expo": {
     "name": "Chef Domingos",
     "slug": "chef",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "chefdomingos",
@@ -15,7 +15,7 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "A app Chef Domingos precisa da câmara para ler o QR dos vouchers dos clientes."
       },
-      "buildNumber": "20"
+      "buildNumber": "21"
     },
     "android": {
       "package": "pt.chefdomingos.loyalty",
@@ -31,7 +31,7 @@
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
       ],
-      "versionCode": 20
+      "versionCode": 21
     },
     "web": {
       "favicon": "./assets/favicon.png"

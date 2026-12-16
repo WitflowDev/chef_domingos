@@ -175,7 +175,187 @@ export const MENU_ITEM_PRICES: Record<RestaurantId, Record<string, number>> = {
     cafe: 1,
     descafeinado: 1,
   },
+  menuChefe: {
+    polvoAlgarvio: 18.5,
+    tirasChocoPanadas: 12.5,
+    pataniscasBacalhau: 12.5,
+    pasteisBacalhau: 12.5,
+    pastelFolhadoChaves: 12.5,
+    tirasFrangoPanadas: 12.5,
+    fileteDourada: 13.5,
+    filetePescada: 12.5,
+    alheiraMirandela: 12.5,
+    croquetesCarne: 12.5,
+    bifesPorcoPanados: 12.5,
+    arrozFornoChefe: 13.5,
+    mistoLusitano: 13.5,
+  },
 };
+
+export interface SeedMenuItem {
+  restaurant_id: RestaurantId;
+  category_id: string;
+  item_key: string;
+  name_pt: string;
+  name_en: string;
+  description_pt: string;
+  description_en: string;
+  price_euros: number;
+  sort_order: number;
+}
+
+const MENU_CHEFE_DESC_PT =
+  'Menu com bebida incluída (limonada 20cl, refrigerante 20cl, imperial 20cl ou água 33cl). Servido com salada de vegetais, alface estaladiça e tacho de arroz.';
+const MENU_CHEFE_DESC_EN =
+  'Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice.';
+
+export const MENU_CHEFE_SEED_ITEMS: readonly SeedMenuItem[] = [
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'polvoAlgarvio',
+    name_pt: 'Polvo algarvio com manteiga de alho',
+    name_en: 'Algarvian octopus with garlic butter',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 18.5,
+    sort_order: 1,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'tirasChocoPanadas',
+    name_pt: 'Tiras de choco panadas',
+    name_en: 'Breaded cuttlefish strips',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 2,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'pataniscasBacalhau',
+    name_pt: 'Pataniscas de bacalhau (2 un.)',
+    name_en: 'Codfish fritters (2 pcs)',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 3,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'pasteisBacalhau',
+    name_pt: 'Pastéis de bacalhau',
+    name_en: 'Codfish cakes',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 4,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'pastelFolhadoChaves',
+    name_pt: 'Pastel folhado de Chaves',
+    name_en: 'Chaves puff pastry',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 5,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'tirasFrangoPanadas',
+    name_pt: 'Tiras de frango panadas',
+    name_en: 'Breaded chicken strips',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 6,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'fileteDourada',
+    name_pt: 'Filete de dourada com manteiga de alho',
+    name_en: 'Sea bream fillet with garlic butter',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 13.5,
+    sort_order: 7,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'filetePescada',
+    name_pt: 'Filete de pescada com manteiga de alho',
+    name_en: 'Hake fillet with garlic butter',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 8,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'alheiraMirandela',
+    name_pt: 'Alheira de Mirandela com ovo',
+    name_en: 'Mirandela alheira sausage with egg',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 9,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'croquetesCarne',
+    name_pt: 'Croquetes de carne',
+    name_en: 'Meat croquettes',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 10,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'bifesPorcoPanados',
+    name_pt: 'Bifes de porco panados',
+    name_en: 'Breaded pork cutlets',
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 12.5,
+    sort_order: 11,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'arrozFornoChefe',
+    name_pt: 'Arroz de forno à chefe',
+    name_en: "Chef's baked rice",
+    description_pt: MENU_CHEFE_DESC_PT,
+    description_en: MENU_CHEFE_DESC_EN,
+    price_euros: 13.5,
+    sort_order: 12,
+  },
+  {
+    restaurant_id: 'menuChefe',
+    category_id: 'menus',
+    item_key: 'mistoLusitano',
+    name_pt: 'Misto lusitano',
+    name_en: 'Lusitano mixed plate',
+    description_pt:
+      '1 filete de pescada, 6 tiras de choco e 1 pastel de bacalhau. ' + MENU_CHEFE_DESC_PT,
+    description_en:
+      '1 hake fillet, 6 cuttlefish strips and 1 codfish cake. ' + MENU_CHEFE_DESC_EN,
+    price_euros: 13.5,
+    sort_order: 13,
+  },
+];
 
 export type PromoBenefit = 'free' | 'off20';
 

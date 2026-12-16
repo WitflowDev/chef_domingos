@@ -18,6 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../lib/theme';
 import { PageBackground } from '../../components/ScreenWrapper';
 import { RESTAURANT_IDS, RESTAURANT_MENUS, type RestaurantId } from '../../lib/menuI18n';
+import { isRestaurantHidden, setRestaurantHidden } from '../../services/promoMedia';
 import { hasAdminAccess } from '../../lib/adminAccess';
 import { useAuthStore } from '../../store/authStore';
 import { useUserStore } from '../../store/userStore';
@@ -56,8 +57,17 @@ export default function AdminMenuScreen() {
   const [newDescription, setNewDescription] = useState('');
   const [newVisible, setNewVisible] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [menuChefeHidden, setMenuChefeHidden] = useState(false);
+  const [togglingRestaurant, setTogglingRestaurant] = useState(false);
 
   const categories = RESTAURANT_MENUS[restaurantId].categories;
+
+  const loadAll = useCallback(async () => {
+    await Promise.all([
+      fetchMenus({ includeInactive: true }),
+      isRestaurantHidden('menuChefe').then(setMenuChefeHidden).catch(() => undefined),
+    ]);
+  }, [fetchMenus]);
 
   useFocusEffect(
     useCallback(() => {
@@ -65,9 +75,22 @@ export default function AdminMenuScreen() {
         navigation.goBack();
         return;
       }
-      void fetchMenus({ includeInactive: true });
-    }, [isAdmin, fetchMenus, navigation]),
+      void loadAll();
+    }, [isAdmin, loadAll, navigation]),
   );
+
+  const toggleMenuChefeVisibility = async () => {
+    const nextHidden = !menuChefeHidden;
+    setTogglingRestaurant(true);
+    try {
+      await setRestaurantHidden('menuChefe', nextHidden);
+      setMenuChefeHidden(nextHidden);
+    } catch (err) {
+      Alert.alert(t('common.error'), (err as Error).message);
+    } finally {
+      setTogglingRestaurant(false);
+    }
+  };
 
   const categoryItems = useMemo(
     () =>
@@ -167,7 +190,7 @@ export default function AdminMenuScreen() {
         refreshControl={
           <RefreshControl
             refreshing={loading}
-            onRefresh={() => fetchMenus({ includeInactive: true })}
+            onRefresh={loadAll}
             tintColor={Colors.gold}
           />
         }
@@ -198,6 +221,48 @@ export default function AdminMenuScreen() {
             </TouchableOpacity>
           ))}
         </View>
+
+        {restaurantId === 'menuChefe' ? (
+          <View style={[styles.itemCard, menuChefeHidden && styles.itemCardHidden]}>
+            <View style={styles.nameRow}>
+              <Text style={styles.itemName}>{t('menu.restaurants.menuChefe')}</Text>
+              <View style={[styles.badge, menuChefeHidden ? styles.badgeHidden : styles.badgeLive]}>
+                <Ionicons
+                  name={menuChefeHidden ? 'eye-off' : 'eye'}
+                  size={12}
+                  color={menuChefeHidden ? '#8a5a00' : '#3d6b3d'}
+                />
+                <Text style={[styles.badgeText, menuChefeHidden ? styles.badgeTextHidden : styles.badgeTextLive]}>
+                  {menuChefeHidden ? t('staff.restaurantHiddenBadge') : t('staff.restaurantVisibleBadge')}
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.itemDesc}>{t('staff.restaurantVisibilityHint')}</Text>
+            <TouchableOpacity
+              style={[styles.visibilityBtn, menuChefeHidden && styles.visibilityBtnShow, togglingRestaurant && styles.disabled]}
+              onPress={() => {
+                void toggleMenuChefeVisibility();
+              }}
+              disabled={togglingRestaurant}
+              activeOpacity={0.85}
+            >
+              {togglingRestaurant ? (
+                <ActivityIndicator color={menuChefeHidden ? Colors.gold : '#7a4a12'} />
+              ) : (
+                <>
+                  <Ionicons
+                    name={menuChefeHidden ? 'eye-outline' : 'eye-off-outline'}
+                    size={18}
+                    color={menuChefeHidden ? Colors.gold : '#7a4a12'}
+                  />
+                  <Text style={[styles.visibilityText, menuChefeHidden && styles.visibilityTextShow]}>
+                    {menuChefeHidden ? t('staff.restaurantShowBtn') : t('staff.restaurantHideBtn')}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         <Text style={styles.label}>{t('staff.pickCategory')}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>

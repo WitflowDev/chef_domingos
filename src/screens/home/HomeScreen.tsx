@@ -33,7 +33,12 @@ import {
   type PosDiscountVisibility,
 } from '../../lib/posDiscountCatalog';
 import { listDiscountVisibility, type DiscountVisibilityRow } from '../../services/lkm/rewardOffers';
-import { listDiscountPresentations, listHomeBanners, type DiscountPresentation } from '../../services/promoMedia';
+import {
+  isRestaurantHidden,
+  listDiscountPresentations,
+  listHomeBanners,
+  type DiscountPresentation,
+} from '../../services/promoMedia';
 import type { RestaurantId } from '../../lib/menuI18n';
 
 type HomeNav = NativeStackNavigationProp<HomeStackParamList, 'HomeMain'>;
@@ -59,6 +64,13 @@ const RESTAURANTS: {
     imageScale: 2.15,
     imageBg: '#1a1a1a',
   },
+  {
+    id: '3',
+    restaurantId: 'menuChefe',
+    image: require('../../assets/menu-chefe-food.jpg'),
+    imageScale: 1.06,
+    imageBg: '#000000',
+  },
 ];
 
 export default function HomeScreen() {
@@ -77,6 +89,7 @@ export default function HomeScreen() {
   const [bannersLoading, setBannersLoading] = useState(true);
   const [visibility, setVisibility] = useState<Map<string, PosDiscountVisibility>>(new Map());
   const [presentations, setPresentations] = useState<Map<string, DiscountPresentation>>(new Map());
+  const [menuChefeHidden, setMenuChefeHidden] = useState(false);
   const [voucherUse, setVoucherUse] = useState<{ title: string; cost: number } | null>(null);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -86,10 +99,11 @@ export default function HomeScreen() {
 
   const loadBanners = useCallback(async () => {
     try {
-      const [bannerRows, visibilityRows, presentationRows] = await Promise.all([
+      const [bannerRows, visibilityRows, presentationRows, chefeHidden] = await Promise.all([
         listHomeBanners(),
         listDiscountVisibility(),
         listDiscountPresentations(),
+        isRestaurantHidden('menuChefe'),
       ]);
       setBanners(bannerRows);
       setVisibility(new Map(visibilityRows.map((row: DiscountVisibilityRow) => [
@@ -97,6 +111,7 @@ export default function HomeScreen() {
         { hidden: row.hidden, visibleFrom: row.visibleFrom },
       ])));
       setPresentations(new Map(presentationRows.map((row) => [row.catalogId, row])));
+      setMenuChefeHidden(chefeHidden);
     } catch {
       setBanners([]);
     } finally {
@@ -240,39 +255,62 @@ export default function HomeScreen() {
         {/* Restaurants */}
         <View style={[styles.section, { marginTop: 24 }]}>
           <Text style={styles.sectionTitle}>{t('home.ourRestaurants')}</Text>
-          <View style={styles.restaurants}>
-            {RESTAURANTS.map((r) => (
-              <TouchableOpacity
-                key={r.id}
-                style={styles.restaurantCard}
-                onPress={() => navigation.navigate('Menu', { restaurantId: r.restaurantId })}
-                activeOpacity={0.9}
-              >
-                <View style={[styles.restaurantImgWrap, { backgroundColor: r.imageBg, height: isTablet ? 180 : 130 }]}>
-                  <Image
-                    source={r.image}
-                    style={[styles.restaurantImg, { transform: [{ scale: r.imageScale }] }]}
-                    resizeMode="cover"
-                  />
-                </View>
-                <View style={styles.restaurantFooter}>
-                  {r.restaurantId === 'pizzaLab' ? (
-                    <View style={styles.pizzaLogoWrap}>
-                      <Image
-                        source={require('../../assets/pizza-lab-logo.png')}
-                        style={styles.pizzaWordmark}
-                        resizeMode="contain"
-                        accessibilityLabel="Pizza Lab"
-                      />
-                    </View>
-                  ) : (
-                    <View style={styles.restaurantLogoWrap}>
-                      <RestaurantLogo restaurantId={r.restaurantId} size={54} />
-                    </View>
-                  )}
-                </View>
-              </TouchableOpacity>
-            ))}
+          <View style={[styles.restaurants, !isTablet && styles.restaurantsWrap]}>
+            {RESTAURANTS.filter((r) => !(r.restaurantId === 'menuChefe' && menuChefeHidden)).map((r) => {
+              const footer = (() => {
+                switch (r.restaurantId) {
+                  case 'pizzaLab':
+                    return (
+                      <View style={styles.pizzaLogoWrap}>
+                        <Image
+                          source={require('../../assets/pizza-lab-logo.png')}
+                          style={styles.pizzaWordmark}
+                          resizeMode="contain"
+                          accessibilityLabel="Pizza Lab"
+                        />
+                      </View>
+                    );
+                  case 'portugueseLab':
+                    return (
+                      <View style={styles.restaurantLogoWrap}>
+                        <RestaurantLogo restaurantId={r.restaurantId} size={54} />
+                      </View>
+                    );
+                  case 'menuChefe':
+                    return (
+                      <View style={styles.pizzaLogoWrap}>
+                        <Image
+                          source={require('../../assets/arroz-com-alma-logo.png')}
+                          style={styles.arrozWordmark}
+                          resizeMode="contain"
+                          accessibilityLabel="Arroz com Alma"
+                        />
+                      </View>
+                    );
+                  default: {
+                    const _exhaustive: never = r.restaurantId;
+                    return _exhaustive;
+                  }
+                }
+              })();
+              return (
+                <TouchableOpacity
+                  key={r.id}
+                  style={[styles.restaurantCard, !isTablet && styles.restaurantCardMobile]}
+                  onPress={() => navigation.navigate('Menu', { restaurantId: r.restaurantId })}
+                  activeOpacity={0.9}
+                >
+                  <View style={[styles.restaurantImgWrap, { backgroundColor: r.imageBg, height: isTablet ? 180 : 130 }]}>
+                    <Image
+                      source={r.image}
+                      style={[styles.restaurantImg, { transform: [{ scale: r.imageScale }] }]}
+                      resizeMode="cover"
+                    />
+                  </View>
+                  <View style={styles.restaurantFooter}>{footer}</View>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 
@@ -368,6 +406,7 @@ const styles = StyleSheet.create({
   },
   voucherBtnText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   restaurants: { flexDirection: 'row', gap: 16, marginTop: 8 },
+  restaurantsWrap: { flexWrap: 'wrap' },
   restaurantCard: {
     flex: 1,
     borderRadius: 14,
@@ -378,6 +417,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 10,
     elevation: 6,
+  },
+  restaurantCardMobile: {
+    flexBasis: '46%',
+    flexGrow: 1,
   },
   restaurantImgWrap: {
     width: '100%',
@@ -401,4 +444,5 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   pizzaWordmark: { width: 124, height: 36 },
+  arrozWordmark: { width: 148, height: 42 },
 });

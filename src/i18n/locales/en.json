@@ -114,7 +114,8 @@
     "emptyCategory": "No items in this category.",
     "restaurants": {
       "portugueseLab": "Portuguese Lab",
-      "pizzaLab": "Pizza Lab"
+      "pizzaLab": "Pizza Lab",
+      "menuChefe": "Arroz com Alma"
     },
     "portugueseLab": {
       "categories": {
@@ -717,6 +718,79 @@
           "price": "€5.50"
         }
       }
+    },
+    "menuChefe": {
+      "tagline": "Pot of Rice",
+      "categories": {
+        "menus": "Rice Pot Menus"
+      },
+      "items": {
+        "polvoAlgarvio": {
+          "name": "Algarvian octopus with garlic butter",
+          "price": "€18.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "tirasChocoPanadas": {
+          "name": "Breaded cuttlefish strips",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "pataniscasBacalhau": {
+          "name": "Codfish fritters (2 pcs)",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "pasteisBacalhau": {
+          "name": "Codfish cakes",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "pastelFolhadoChaves": {
+          "name": "Chaves puff pastry",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "tirasFrangoPanadas": {
+          "name": "Breaded chicken strips",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "fileteDourada": {
+          "name": "Sea bream fillet with garlic butter",
+          "price": "€13.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "filetePescada": {
+          "name": "Hake fillet with garlic butter",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "alheiraMirandela": {
+          "name": "Mirandela alheira sausage with egg",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "croquetesCarne": {
+          "name": "Meat croquettes",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "bifesPorcoPanados": {
+          "name": "Breaded pork cutlets",
+          "price": "€12.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "arrozFornoChefe": {
+          "name": "Chef's baked rice",
+          "price": "€13.50",
+          "description": "Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        },
+        "mistoLusitano": {
+          "name": "Lusitano mixed plate",
+          "price": "€13.50",
+          "description": "1 hake fillet, 6 cuttlefish strips and 1 codfish cake. Menu with drink included (20cl lemonade, 20cl soft drink, 20cl draught beer or 33cl water). Served with vegetable salad, crisp lettuce and a pot of rice."
+        }
+      }
     }
   },
   "wallet": {
@@ -937,6 +1011,8 @@
     "bannerNeedTitle": "Fill in the title in Portuguese and in English.",
     "manageMenu": "Edit menu",
     "manageMenuHint": "Add, change prices, or hide items from customers. Hidden items stay visible here.",
+    "pickRestaurant": "Restaurant",
+    "pickCategory": "Category",
     "menuNewName": "Item name",
     "menuNewPrice": "Price (€)",
     "menuAdd": "Add item",
@@ -957,6 +1033,11 @@
     "menuShowBody": "\"{{name}}\" will appear on the customer menu again.",
     "menuShow": "Show",
     "menuShowOnApp": "Show on the customer menu",
+    "restaurantVisibleBadge": "Visible on app",
+    "restaurantHiddenBadge": "Hidden from customers",
+    "restaurantVisibilityHint": "Control whether Arroz com Alma appears on the customer home page.",
+    "restaurantHideBtn": "Hide restaurant from home page",
+    "restaurantShowBtn": "Show restaurant on home page",
     "kindPromo": "Menu promo",
     "kindMoney": "Points voucher",
     "pickBenefit": "Offer type",

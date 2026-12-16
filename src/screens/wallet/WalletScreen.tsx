@@ -194,7 +194,9 @@ export default function WalletScreen() {
               transactions.map((entry) => {
                 const restaurantId: RestaurantId = /pizza/i.test(entry.restaurant)
                   ? 'pizzaLab'
-                  : 'portugueseLab';
+                  : /arroz|alma|menu\s*chefe/i.test(entry.restaurant)
+                    ? 'menuChefe'
+                    : 'portugueseLab';
                 const expiry =
                   entry.points > 0
                     ? formatPointsExpiry(entry.expiresAt ?? entry.date, i18n.language)

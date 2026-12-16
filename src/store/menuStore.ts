@@ -6,6 +6,7 @@ import {
   type RestaurantId,
 } from '../lib/menuI18n';
 import {
+  MENU_CHEFE_SEED_ITEMS,
   MENU_ITEM_PRICES,
   listMenuItems as listStaticMenuItems,
   type MenuItemRef,
@@ -65,22 +66,40 @@ function slugifyKey(name: string): string {
   return `${base || 'item'}_${Date.now().toString(36).slice(-5)}`;
 }
 
+function menuChefeStaticRows(): MenuItemRow[] {
+  return MENU_CHEFE_SEED_ITEMS.map((item) => ({
+    id: `static-${item.restaurant_id}-${item.item_key}`,
+    restaurant_id: item.restaurant_id,
+    category_id: item.category_id,
+    item_key: item.item_key,
+    name_pt: item.name_pt,
+    name_en: item.name_en,
+    description_pt: item.description_pt,
+    description_en: item.description_en,
+    price_euros: item.price_euros,
+    sort_order: item.sort_order,
+    is_active: true,
+  }));
+}
+
 function staticFallbackRows(): MenuItemRow[] {
   const out: MenuItemRow[] = [];
+  const chefeByKey = new Map(MENU_CHEFE_SEED_ITEMS.map((item) => [item.item_key, item]));
   for (const restaurantId of Object.keys(RESTAURANT_MENUS) as RestaurantId[]) {
     const refs = listStaticMenuItems(restaurantId);
     refs.forEach((ref, idx) => {
+      const seed = restaurantId === 'menuChefe' ? chefeByKey.get(ref.itemKey) : undefined;
       out.push({
         id: `static-${restaurantId}-${ref.itemKey}`,
         restaurant_id: restaurantId,
         category_id: ref.categoryId,
         item_key: ref.itemKey,
-        name_pt: ref.itemKey,
-        name_en: ref.itemKey,
-        description_pt: null,
-        description_en: null,
+        name_pt: seed?.name_pt ?? ref.itemKey,
+        name_en: seed?.name_en ?? ref.itemKey,
+        description_pt: seed?.description_pt ?? null,
+        description_en: seed?.description_en ?? null,
         price_euros: ref.priceEuros,
-        sort_order: idx,
+        sort_order: seed?.sort_order ?? idx,
         is_active: true,
       });
     });
@@ -119,12 +138,41 @@ export const useMenuStore = create<MenuState>((set, get) => ({
       set({ items: staticFallbackRows(), loading: false, loaded: true });
       return;
     }
+    let rows: MenuItemRow[] = (data as MenuItemRow[]).map((row) => ({
+      ...row,
+      restaurant_id: row.restaurant_id as RestaurantId,
+      price_euros: Number(row.price_euros),
+    }));
+    const hasMenuChefe = rows.some((row) => row.restaurant_id === 'menuChefe');
+    if (!hasMenuChefe) {
+      if (includeInactive) {
+        const { data: seeded, error: seedError } = await supabase
+          .from('menu_items')
+          .upsert(
+            MENU_CHEFE_SEED_ITEMS.map((item) => ({ ...item, is_active: true })),
+            { onConflict: 'restaurant_id,item_key', ignoreDuplicates: true },
+          )
+          .select(
+            'id, restaurant_id, category_id, item_key, name_pt, name_en, description_pt, description_en, price_euros, sort_order, is_active',
+          );
+        if (!seedError && seeded?.length) {
+          rows = [
+            ...rows,
+            ...(seeded as MenuItemRow[]).map((row) => ({
+              ...row,
+              restaurant_id: row.restaurant_id as RestaurantId,
+              price_euros: Number(row.price_euros),
+            })),
+          ];
+        } else {
+          rows = [...rows, ...menuChefeStaticRows()];
+        }
+      } else {
+        rows = [...rows, ...menuChefeStaticRows()];
+      }
+    }
     set({
-      items: (data as MenuItemRow[]).map((row) => ({
-        ...row,
-        restaurant_id: row.restaurant_id as RestaurantId,
-        price_euros: Number(row.price_euros),
-      })),
+      items: rows,
       loading: false,
       loaded: true,
     });
