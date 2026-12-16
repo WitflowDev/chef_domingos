@@ -15,7 +15,9 @@ import { useTranslation } from 'react-i18next';
 import { Colors } from '../../lib/theme';
 import { PageBackground } from '../../components/ScreenWrapper';
 import { PairedLanguageFields } from '../../components/PairedLanguageFields';
+import { BannerColorField } from '../../components/BannerColorField';
 import { CENTER_FOCUS, PromoBannerFace } from '../../components/PromoCardImage';
+import { bannerInk } from '../../lib/bannerColor';
 import { bannerCopy, homeBannerImage, type HomeBanner } from '../../lib/homeBanners';
 import { discountCustomerCopy } from '../../lib/discountCards';
 import {
@@ -49,6 +51,7 @@ type BannerDraft = {
   discountId: string | null;
   imageFocusX: number;
   imageFocusY: number;
+  backgroundColor: string;
 };
 
 const EMPTY_DRAFT: BannerDraft = {
@@ -59,6 +62,7 @@ const EMPTY_DRAFT: BannerDraft = {
   discountId: null,
   imageFocusX: CENTER_FOCUS.x,
   imageFocusY: CENTER_FOCUS.y,
+  backgroundColor: '#FFFFFF',
 };
 
 function draftFrom(banner: HomeBanner): BannerDraft {
@@ -70,6 +74,7 @@ function draftFrom(banner: HomeBanner): BannerDraft {
     discountId: banner.discountId,
     imageFocusX: banner.imageFocusX,
     imageFocusY: banner.imageFocusY,
+    backgroundColor: banner.backgroundColor,
   };
 }
 
@@ -275,6 +280,8 @@ export default function AdminBannersScreen() {
     </View>
   );
 
+  const creatingInk = bannerInk(creating.backgroundColor);
+
   return (
     <View style={styles.root}>
       <PageBackground />
@@ -296,6 +303,7 @@ export default function AdminBannersScreen() {
           const preview = photos[banner.id] ? { uri: photos[banner.id] } : homeBannerImage(banner);
           const busy = savingId === banner.id;
           const copy = bannerCopy({ ...banner, ...draft }, i18n.language);
+          const ink = bannerInk(draft.backgroundColor);
           return (
             <View key={banner.id} style={styles.card}>
               <View style={styles.cardHead}>
@@ -305,15 +313,15 @@ export default function AdminBannersScreen() {
                 </View>
                 {busy ? <ActivityIndicator color={Colors.gold} /> : null}
               </View>
-              <View style={styles.preview}>
+              <View style={[styles.preview, { backgroundColor: draft.backgroundColor }]}>
                 <PromoBannerFace
                   source={preview}
                   focus={{ x: draft.imageFocusX, y: draft.imageFocusY }}
                   onFocusChange={(next) => patchDraft(banner.id, { imageFocusX: next.x, imageFocusY: next.y })}
                 >
-                  <Text style={styles.previewTitle} numberOfLines={2}>{copy.title}</Text>
-                  {copy.tag ? <Text style={styles.previewTag} numberOfLines={2}>{copy.tag}</Text> : null}
-                  <Text style={styles.dragHintText}>{t('staff.dragPhoto')}</Text>
+                  <Text style={[styles.previewTitle, { color: ink.title }]} numberOfLines={2}>{copy.title}</Text>
+                  {copy.tag ? <Text style={[styles.previewTag, { color: ink.tag }]} numberOfLines={2}>{copy.tag}</Text> : null}
+                  <Text style={[styles.dragHintText, { color: ink.hint }]}>{t('staff.dragPhoto')}</Text>
                 </PromoBannerFace>
               </View>
               <PairedLanguageFields
@@ -325,6 +333,10 @@ export default function AdminBannersScreen() {
                 label={t('staff.fieldSubtitle')}
                 value={{ pt: draft.tagPt, en: draft.tagEn }}
                 onChange={(next) => patchDraft(banner.id, { tagPt: next.pt, tagEn: next.en })}
+              />
+              <BannerColorField
+                value={draft.backgroundColor}
+                onChange={(backgroundColor) => patchDraft(banner.id, { backgroundColor })}
               />
               {anchorList(draft.discountId, (discountId) => patchDraft(banner.id, { discountId }))}
               <View style={styles.actionRow}>
@@ -345,7 +357,7 @@ export default function AdminBannersScreen() {
         <View style={styles.card}>
           <Text style={styles.offerTitle}>{t('staff.addBanner')}</Text>
           {newPhoto ? (
-            <View style={styles.preview}>
+            <View style={[styles.preview, { backgroundColor: creating.backgroundColor }]}>
               <PromoBannerFace
                 source={{ uri: newPhoto }}
                 focus={{ x: creating.imageFocusX, y: creating.imageFocusY }}
@@ -355,8 +367,13 @@ export default function AdminBannersScreen() {
                   imageFocusY: next.y,
                 }))}
               >
-                <Text style={styles.previewTitle} numberOfLines={2}>{creating.titlePt || creating.titleEn}</Text>
-                <Text style={styles.dragHintText}>{t('staff.dragPhoto')}</Text>
+                <Text style={[styles.previewTitle, { color: creatingInk.title }]} numberOfLines={2}>{creating.titlePt || creating.titleEn}</Text>
+                {(creating.tagPt || creating.tagEn) ? (
+                  <Text style={[styles.previewTag, { color: creatingInk.tag }]} numberOfLines={2}>
+                    {creating.tagPt || creating.tagEn}
+                  </Text>
+                ) : null}
+                <Text style={[styles.dragHintText, { color: creatingInk.hint }]}>{t('staff.dragPhoto')}</Text>
               </PromoBannerFace>
             </View>
           ) : null}
@@ -370,10 +387,14 @@ export default function AdminBannersScreen() {
             value={{ pt: creating.tagPt, en: creating.tagEn }}
             onChange={(next) => setCreating((current) => ({ ...current, tagPt: next.pt, tagEn: next.en }))}
           />
+          <BannerColorField
+            value={creating.backgroundColor}
+            onChange={(backgroundColor) => setCreating((current) => ({ ...current, backgroundColor }))}
+          />
           {anchorList(creating.discountId, (discountId) => setCreating((current) => ({ ...current, discountId })))}
           <View style={styles.actionRow}>
             <TouchableOpacity style={styles.secondaryBtn} onPress={() => { void choosePhoto('new'); }}>
-              <Text style={styles.secondaryBtnText}>{t('staff.changePhoto')}</Text>
+              <Text style={styles.secondaryBtnText}>{t(newPhoto ? 'staff.changePhoto' : 'staff.addPhoto')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.primaryBtn} disabled={savingId === 'new'} onPress={() => { void addBanner(); }}>
               <Text style={styles.primaryBtnText}>{t('staff.addBanner')}</Text>

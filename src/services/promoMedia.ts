@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { DEFAULT_BANNER_BACKGROUND, isBannerColorToken, normalizeBannerBackground } from '../lib/bannerColor';
 import { supabase } from '../lib/supabase';
 import type { HomeBanner } from '../lib/homeBanners';
 import type { RestaurantId } from '../lib/menuI18n';
@@ -67,6 +68,7 @@ function mapBanner(row: BannerRow): HomeBanner {
     discountId: portuguese.discountId,
     imageFocusX: portuguese.focus.x,
     imageFocusY: portuguese.focus.y,
+    backgroundColor: portuguese.backgroundColor,
     sortOrder: row.sort_order,
   };
 }
@@ -143,7 +145,7 @@ export async function createHomeBanner(input: Omit<HomeBanner, 'id' | 'sortOrder
     .insert({
       title_pt: input.titlePt.trim(),
       title_en: input.titleEn.trim(),
-      tag_pt: packTag(input.tagPt, input.discountId, { x: input.imageFocusX, y: input.imageFocusY }),
+      tag_pt: packTag(input.tagPt, input.discountId, { x: input.imageFocusX, y: input.imageFocusY }, input.backgroundColor),
       tag_en: input.tagEn.trim(),
       image_url: blankToNull(input.imageUrl),
       sort_order: sortOrder,
@@ -161,7 +163,7 @@ export async function updateHomeBanner(banner: HomeBanner): Promise<void> {
     .update({
       title_pt: banner.titlePt.trim(),
       title_en: banner.titleEn.trim(),
-      tag_pt: packTag(banner.tagPt, banner.discountId, { x: banner.imageFocusX, y: banner.imageFocusY }),
+      tag_pt: packTag(banner.tagPt, banner.discountId, { x: banner.imageFocusX, y: banner.imageFocusY }, banner.backgroundColor),
       tag_en: banner.tagEn.trim(),
       image_url: blankToNull(banner.imageUrl),
     })
@@ -251,17 +253,36 @@ function unpackTitle(value: string | null): { text: string | null; extra: string
   };
 }
 
-function packTag(subtitle: string, discountId: string | null, focus: { x: number; y: number } | null): string {
+function packTag(
+  subtitle: string,
+  discountId: string | null,
+  focus: { x: number; y: number } | null,
+  backgroundColor: string | null,
+): string {
   const placed = formatFocus(focus);
+  const color = normalizeBannerBackground(backgroundColor);
+  const storedColor = color === DEFAULT_BANNER_BACKGROUND ? '' : color;
   const parts = [subtitle.trim()];
-  if (discountId || placed) parts.push(discountId ?? '');
-  if (placed) parts.push(placed);
+  if (discountId || placed || storedColor) parts.push(discountId ?? '');
+  if (placed || storedColor) parts.push(placed);
+  if (storedColor) parts.push(storedColor);
   return parts.join(LINE);
 }
 
-function unpackTag(value: string): { subtitle: string; discountId: string | null; focus: { x: number; y: number } } {
-  if (!value) return { subtitle: '', discountId: null, focus: CENTER };
+function unpackTag(value: string): {
+  subtitle: string;
+  discountId: string | null;
+  focus: { x: number; y: number };
+  backgroundColor: string;
+} {
+  if (!value) return { subtitle: '', discountId: null, focus: CENTER, backgroundColor: DEFAULT_BANNER_BACKGROUND };
   const parts = value.split(LINE);
+  let backgroundColor = DEFAULT_BANNER_BACKGROUND;
+  const colorToken = parts[parts.length - 1] ?? '';
+  if (isBannerColorToken(colorToken) && parts.length > 1) {
+    backgroundColor = normalizeBannerBackground(colorToken);
+    parts.pop();
+  }
   let focus = CENTER;
   const placed = parseFocus(parts[parts.length - 1] ?? '');
   if (placed && parts.length > 1) {
@@ -275,7 +296,7 @@ function unpackTag(value: string): { subtitle: string; discountId: string | null
     parts.pop();
   }
   while (parts.length > 0 && parts[parts.length - 1] === '' && parts.length > 1) parts.pop();
-  return { subtitle: parts.join(LINE), discountId, focus };
+  return { subtitle: parts.join(LINE), discountId, focus, backgroundColor };
 }
 
 function clampUnit(value: number): number {

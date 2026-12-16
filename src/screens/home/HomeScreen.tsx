@@ -23,8 +23,8 @@ import { useUserStore } from '../../store/userStore';
 import { usePointsStore } from '../../store/pointsStore';
 import { PromoBannerFace } from '../../components/PromoCardImage';
 import JDLogo from '../../components/JDLogo';
-import RestaurantLogo from '../../components/RestaurantLogo';
 import { UseVoucherModal } from '../../components/UseVoucherModal';
+import { bannerInk } from '../../lib/bannerColor';
 import { bannerCopy, homeBannerImage, type HomeBanner } from '../../lib/homeBanners';
 import { discountCustomerCopy } from '../../lib/discountCards';
 import {
@@ -164,15 +164,16 @@ export default function HomeScreen() {
 
   const bannerCards = banners.map((banner) => {
     const copy = bannerCopy(banner, i18n.language);
+    const ink = bannerInk(banner.backgroundColor);
     const linked = linkedDiscount(banner) != null;
     const card = (
-      <View style={[styles.voucher, styles.voucherLight]}>
+      <View style={[styles.voucher, { backgroundColor: banner.backgroundColor }]}>
         <PromoBannerFace
           source={homeBannerImage(banner)}
           focus={{ x: banner.imageFocusX, y: banner.imageFocusY }}
         >
-          <Text style={styles.voucherTitle} numberOfLines={2}>{copy.title}</Text>
-          {copy.tag ? <Text style={[styles.voucherTag, styles.voucherTagLight]}>{copy.tag}</Text> : null}
+          <Text style={[styles.voucherTitle, { color: ink.title }]} numberOfLines={2}>{copy.title}</Text>
+          {copy.tag ? <Text style={[styles.voucherTag, { color: ink.tag }]}>{copy.tag}</Text> : null}
         </PromoBannerFace>
       </View>
     );
@@ -255,8 +256,13 @@ export default function HomeScreen() {
         {/* Restaurants */}
         <View style={[styles.section, { marginTop: 24 }]}>
           <Text style={styles.sectionTitle}>{t('home.ourRestaurants')}</Text>
-          <View style={[styles.restaurants, !isTablet && styles.restaurantsWrap]}>
-            {RESTAURANTS.filter((r) => !(r.restaurantId === 'menuChefe' && menuChefeHidden)).map((r) => {
+          {(() => {
+            const visibleRestaurants = RESTAURANTS.filter(
+              (r) => !(r.restaurantId === 'menuChefe' && menuChefeHidden),
+            );
+            const useHorizontalScroll = !isTablet && visibleRestaurants.length > 2;
+            const mobileCardW = Math.max(152, Math.round(width * 0.40));
+            const cards = visibleRestaurants.map((r) => {
               const footer = (() => {
                 switch (r.restaurantId) {
                   case 'pizzaLab':
@@ -272,8 +278,13 @@ export default function HomeScreen() {
                     );
                   case 'portugueseLab':
                     return (
-                      <View style={styles.restaurantLogoWrap}>
-                        <RestaurantLogo restaurantId={r.restaurantId} size={54} />
+                      <View style={styles.pizzaLogoWrap}>
+                        <Image
+                          source={require('../../assets/portuguese-lab-wordmark.png')}
+                          style={styles.portugueseWordmark}
+                          resizeMode="contain"
+                          accessibilityLabel="Portuguese Lab"
+                        />
                       </View>
                     );
                   case 'menuChefe':
@@ -296,7 +307,10 @@ export default function HomeScreen() {
               return (
                 <TouchableOpacity
                   key={r.id}
-                  style={[styles.restaurantCard, !isTablet && styles.restaurantCardMobile]}
+                  style={[
+                    styles.restaurantCard,
+                    useHorizontalScroll ? { width: mobileCardW } : styles.restaurantCardFlex,
+                  ]}
                   onPress={() => navigation.navigate('Menu', { restaurantId: r.restaurantId })}
                   activeOpacity={0.9}
                 >
@@ -310,8 +324,22 @@ export default function HomeScreen() {
                   <View style={styles.restaurantFooter}>{footer}</View>
                 </TouchableOpacity>
               );
-            })}
-          </View>
+            });
+            if (useHorizontalScroll) {
+              return (
+                <ScrollView
+                  horizontal
+                  nestedScrollEnabled
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.restaurantScroll}
+                  contentContainerStyle={styles.restaurantList}
+                >
+                  {cards}
+                </ScrollView>
+              );
+            }
+            return <View style={styles.restaurants}>{cards}</View>;
+          })()}
         </View>
 
         <View style={{ height: 24 }} />
@@ -355,9 +383,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#ffffff',
   },
-  voucherLight: {
-    backgroundColor: '#ffffff',
-  },
   voucherBg: {
     position: 'absolute',
     width: '100%',
@@ -394,8 +419,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '72%',
   },
-  voucherTag: { color: 'rgba(255,255,255,0.6)', fontSize: 11, marginBottom: 6, letterSpacing: 0.3 },
-  voucherTagLight: { color: 'rgba(60,60,60,0.75)' },
+  voucherTag: { fontSize: 11, marginBottom: 6, letterSpacing: 0.3 },
   voucherTitle: { color: Colors.gold, fontSize: 16, fontWeight: '700', lineHeight: 22, marginBottom: 10 },
   voucherBtn: {
     backgroundColor: Colors.gold,
@@ -406,9 +430,9 @@ const styles = StyleSheet.create({
   },
   voucherBtnText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   restaurants: { flexDirection: 'row', gap: 16, marginTop: 8 },
-  restaurantsWrap: { flexWrap: 'wrap' },
+  restaurantScroll: { marginHorizontal: -20, marginTop: 8 },
+  restaurantList: { paddingHorizontal: 20, paddingVertical: 6, gap: 14 },
   restaurantCard: {
-    flex: 1,
     borderRadius: 14,
     overflow: 'hidden',
     backgroundColor: '#fff',
@@ -418,9 +442,8 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 6,
   },
-  restaurantCardMobile: {
-    flexBasis: '46%',
-    flexGrow: 1,
+  restaurantCardFlex: {
+    flex: 1,
   },
   restaurantImgWrap: {
     width: '100%',
@@ -444,5 +467,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   pizzaWordmark: { width: 124, height: 36 },
+  portugueseWordmark: { width: 124, height: 42 },
   arrozWordmark: { width: 148, height: 42 },
 });

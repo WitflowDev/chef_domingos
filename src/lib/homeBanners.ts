@@ -12,6 +12,7 @@ export type HomeBanner = {
   discountId: string | null;
   imageFocusX: number;
   imageFocusY: number;
+  backgroundColor: string;
   sortOrder: number;
 };
 

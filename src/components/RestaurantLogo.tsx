@@ -2,7 +2,7 @@ import React from 'react';
 import { Image } from 'react-native';
 import type { RestaurantId } from '../lib/menuI18n';
 
-const PORTUGUESE_LAB_LOGO = require('../assets/portuguese-lab-logo.png');
+const PORTUGUESE_LAB_LOGO = require('../assets/portuguese-lab-wordmark.png');
 const PIZZA_LAB_LOGO = require('../assets/pizza-lab-logo.png');
 const ARROZ_COM_ALMA_LOGO = require('../assets/arroz-com-alma-logo.png');
 
